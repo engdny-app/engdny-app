@@ -32,12 +32,13 @@ jobs:
           target: default
           force-avd-creation: false
           disable-animations: true
-          script: bash -c "adb install -r engdny.apk && adb logcat -c && adb shell monkey -p com.engdny.app -c android.intent.category.LAUNCHER 1 && sleep 25 && (adb shell pidof com.engdny.app > pid.txt || true) && adb logcat -d > logcat.txt; adb exec-out screencap -p > shot.png; cat pid.txt"
+          script: bash -c "adb install -r engdny.apk && adb logcat -c && adb shell monkey -p com.engdny.app -c android.intent.category.LAUNCHER 1 && sleep 25 && (adb shell "ps | grep com.engdny.app" > pid.txt || true) && adb logcat -d > logcat.txt; adb exec-out screencap -p > shot.png; cat pid.txt"
       - name: Summarize
         if: always()
         run: |
           echo "pid: $(cat pid.txt 2>/dev/null)"
-          grep -n "FATAL EXCEPTION" -A 25 logcat.txt | head -80 || true
+          grep -n "FATAL EXCEPTION" -A 25 logcat.txt | head -60 || true
+          if grep -q "FATAL EXCEPTION" logcat.txt; then echo CRASH; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

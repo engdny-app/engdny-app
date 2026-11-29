@@ -1,1 +1,1 @@
-document.querySelectorAll("section.v:not(#v-home)").forEach(function(v){var t=document.querySelector("#v-home .watop");if(t){var c=t.cloneNode(true);c.classList.add("wtv");v.insertBefore(c,v.firstChild)}})
+document.querySelectorAll("section.v:not(#v-home)").forEach(function(v){var t=document.querySelector("#v-home .watop");if(t){var c=t.cloneNode(true);c.classList.add("wtv");v.insertBefore(c,v.firstChild)}});
