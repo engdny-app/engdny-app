@@ -1003,7 +1003,21 @@
 #v-home .watop{font-size:12px;padding:4px 10px 4px 4px;gap:5px}#v-home .watop .wi{width:22px;height:22px}#v-home #sndb,#v-home #th{flex:none;width:40px;height:40px;min-width:0;padding:0}#v-home .row{gap:8px}
 .v{position:relative}.watop.wtv{position:absolute;top:8px;left:2px;z-index:5;font-size:12px;padding:4px 10px 4px 4px;gap:5px}.watop.wtv .wi{width:22px;height:22px}
 </style>
-  <style>.egsoc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}.egs{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff!important;text-decoration:none;border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px}.egs svg{flex:none}</style></head>
+  <style>.egsoc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}.egs{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff!important;text-decoration:none;border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px}.egs svg{flex:none}</style><style id="egnav2">
+@media (max-width:700px){
+nav .g{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-top:1px solid rgba(120,140,170,.28)!important;border-radius:20px 20px 0 0!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0!important;box-shadow:0 -6px 22px rgba(20,40,80,.10)!important}
+.lens{top:6px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;border-radius:16px!important;background:rgba(224,27,39,.10)!important;border:0!important;box-shadow:none!important}
+nav button{min-width:0!important;min-height:48px;padding:2px 1px!important;gap:3px!important;font-size:clamp(10px,2.9vw,11.5px)!important;line-height:1.15;border-radius:16px!important;overflow:hidden}
+nav button .ic{width:23px!important;height:23px!important;flex:none;transform:none!important}
+nav button.on .ic{transform:translateY(-1px)!important}
+nav button{white-space:nowrap;text-overflow:ellipsis}
+.v{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.wabar:not(.watop){bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (max-width:340px){nav button{font-size:10px!important}nav button .ic{width:21px!important;height:21px!important}}
+@media (max-height:430px) and (orientation:landscape) and (max-width:900px){nav .g{height:calc(50px + env(safe-area-inset-bottom,0px))!important}nav button{flex-direction:row!important;gap:6px!important;min-height:38px}.lens{top:5px!important}}
+</style>
+</head>
   <body>
   <div id="pko" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:24px">
       <div class="g card" style="max-width:360px;width:100%;text-align:center">
