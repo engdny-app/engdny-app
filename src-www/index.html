@@ -3377,7 +3377,7 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         try {
           await fbLoad();
           if (window.__native) {
-            const FA = window.__nat.P("FirebaseAuthentication");
+            const FA = window.__nat.FA();
             const g = await FA.signInWithGoogle({ skipNativeAuth: true });
             const tok = g && g.credential && g.credential.idToken;
             if (!tok) throw { code: "auth/no-id-token" };

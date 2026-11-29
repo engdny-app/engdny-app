@@ -49,7 +49,15 @@
   document.head.appendChild(st2);
   function P(n) { try { return C.registerPlugin(n); } catch (e) { return null; } }
   var App = P("App"), SB = P("StatusBar"), SS = P("SplashScreen"), Br = P("Browser"), Hp = P("Haptics");
-  window.__nat = { App: App, Br: Br, Hp: Hp, P: P };
+  function FAP() { return (C.Plugins && C.Plugins.FirebaseAuthentication) || C.registerPlugin("FirebaseAuthentication"); }
+  window.__nat = { App: App, Br: Br, Hp: Hp, P: P, FA: FAP };
+  setTimeout(function () {
+    try {
+      var f = FAP();
+      console.log("EGDIAG plugin type=" + typeof f + " signIn=" + typeof (f && f.signInWithGoogle) + " keys=" + Object.keys(C.Plugins || {}).join(","));
+      f.getCurrentUser().then(function (r) { console.log("EGDIAG bridge ok " + JSON.stringify(r)); }, function (e) { console.log("EGDIAG bridge err " + JSON.stringify(e) + (e && e.message)); });
+    } catch (e) { console.log("EGDIAG throw " + (e && e.message)); }
+  }, 4000);
 
   function lum(c) {
     var m = (c || "").match(/\d+/g); if (!m) return 0;

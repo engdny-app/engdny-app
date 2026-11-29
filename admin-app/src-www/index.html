@@ -227,7 +227,7 @@ $("#gl").onclick = async () => {
   try {
     const C = window.Capacitor;
     if (C && C.isNativePlatform && C.isNativePlatform()) {
-      const g = await C.registerPlugin("FirebaseAuthentication").signInWithGoogle({ skipNativeAuth: true });
+      const g = await ((C.Plugins && C.Plugins.FirebaseAuthentication) || C.registerPlugin("FirebaseAuthentication")).signInWithGoogle({ skipNativeAuth: true });
       const tok = g && g.credential && g.credential.idToken;
       if (!tok) throw { code: "auth/no-id-token" };
       await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok));
