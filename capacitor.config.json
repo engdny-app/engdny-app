@@ -38,5 +38,6 @@
       "smallIcon": "ic_stat_engdny",
       "iconColor": "#E01B27"
     }
-  }
+  },
+  "loggingBehavior": "debug"
 }

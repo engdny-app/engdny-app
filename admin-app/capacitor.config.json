@@ -34,5 +34,6 @@
         "google.com"
       ]
     }
-  }
+  },
+  "loggingBehavior": "debug"
 }
