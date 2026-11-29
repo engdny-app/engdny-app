@@ -1,6 +1,7 @@
 #!/bin/bash
-for pair in "engdny.apk com.engdny.app app" "engdny-admin.apk com.engdny.admin admin"; do
+for pair in "engdny.apk com.engdny.app app" "engdny-admin.apk com.engdny.admin admin" "engdny-doctor.apk com.engdny.doctor doctor"; do
   set -- $pair
+  [ -f $1 ] || continue
   adb install -r $1 > install-$3.txt 2>&1; cat install-$3.txt
   adb logcat -c
   adb shell monkey -p $2 -c android.intent.category.LAUNCHER 1

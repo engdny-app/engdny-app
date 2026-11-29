@@ -8,6 +8,10 @@ on:
       admin_tag:
         description: "admin app tag"
         required: true
+      doctor_tag:
+        description: "doctor app tag"
+        required: false
+        default: ""
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -28,6 +32,7 @@ jobs:
         run: |
           gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p engdny.apk
           gh release download "${{ inputs.admin_tag }}" -R "$GITHUB_REPOSITORY" -p engdny-admin.apk
+          if [ -n "${{ inputs.doctor_tag }}" ]; then gh release download "${{ inputs.doctor_tag }}" -R "$GITHUB_REPOSITORY" -p engdny-doctor.apk; fi
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

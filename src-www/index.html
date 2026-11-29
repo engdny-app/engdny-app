@@ -1024,6 +1024,7 @@
 </style>
 <style>
 .lite .bg i,html.native .bg i{display:none!important}
+html.native #pkc{display:none!important}
 .bg:before{background:radial-gradient(42% 32% at 16% 12%,rgba(224,27,39,.26),transparent 70%),radial-gradient(38% 30% at 88% 26%,rgba(59,130,246,.26),transparent 70%),radial-gradient(44% 32% at 72% 90%,rgba(43,182,115,.22),transparent 70%),radial-gradient(34% 26% at 10% 80%,rgba(168,85,247,.20),transparent 70%)!important}
 @media (max-width:700px){
 nav{padding:0!important}
@@ -1242,6 +1243,7 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         </div>
         <p class="t2 hint" id="hint"></p>
         <div class="chips c" id="types"></div>
+        <button class="g svc" id="dnb" style="width:100%;flex-direction:row;gap:12px;justify-content:flex-start;margin:0 0 14px;padding:14px 16px;text-align:right"><svg class="ic" style="width:30px;height:30px;color:#e01b27;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><b style="font-size:16px">دكتور قريب منك</b><span style="font-size:12px;opacity:.75">أطباء موثّقون متاحون الآن حواليك</span></span></button>
         <h2>اتصال سريع</h2>
         <div class="qc" id="qc"></div>
         <button
@@ -1616,6 +1618,11 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         <p class="t2 s" id="fbnote" style="margin-top: 10px"></p>
       </div>
     </div>
+    <div class="sheet" id="dn"><div style="width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;gap:10px">
+<h1 style="margin:0">دكتور قريب منك</h1>
+<p class="t2" id="dnt" style="margin:0;font-size:13px">أطباء تم التحقق من ترخيصهم من إدارة انجدني، ويظهرون فقط عندما يكونون متاحين. في الحالات الخطيرة اتصل بالإسعاف 123 فورًا.</p>
+<div id="dnl" style="overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:120px;padding-bottom:6px"></div>
+<button class="btn" id="dnx">إغلاق</button></div></div>
     <div class="sheet" id="pm">
       <div>
         <h1>الأذونات</h1>
@@ -3918,7 +3925,32 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
       }, window.__native ? 14000 : 2500);
     </script>
 
+    
     <script>
+    (function(){
+      var $=function(q){return document.querySelector(q)};
+      function E(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+      function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
+      async function openDocs(){
+        showSheet("dn");var L=$("#dnl");L.innerHTML='<p class="t2">جارٍ البحث…</p>';
+        try{
+          await fbLoad();
+          if(!fbDb||!fbUser){L.innerHTML='<p class="t2">سجّل الدخول (أو تابع كضيف بحساب مؤقت) لعرض الأطباء.</p>';return}
+          var me=null;try{me=await getLoc()}catch(e){}
+          var q=await fbDb.collection("engdny_doctors").where("status","==","approved").where("available","==",true).limit(100).get();
+          var a=q.docs.map(function(d){var x=d.data();x.id=d.id;x.d=(me&&typeof x.lat=="number")?km(me.lat,me.lng,x.lat,x.lng):null;return x});
+          a.sort(function(p,r){return (p.d==null?1e9:p.d)-(r.d==null?1e9:r.d)});
+          if(!a.length){L.innerHTML='<div class="g card"><b>لا يوجد أطباء متاحون الآن</b><p class="t2" style="font-size:13px">جرّب لاحقًا. في الطوارئ اتصل بالإسعاف 123.</p></div>';return}
+          L.innerHTML=a.map(function(x){
+            var ph=x.showPhone&&x.phone?String(x.phone).replace(/[^\d+]/g,""):"";
+            return '<div class="g card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b style="font-size:17px">د. '+E(x.name)+'</b><div class="t2" style="font-size:13px">'+E(x.specialty)+(x.city?" · "+E(x.city):"")+'</div></div>'+(x.d!=null?'<span class="chip" style="white-space:nowrap">'+(x.d<1?Math.round(x.d*1000)+" م":x.d.toFixed(1)+" كم")+'</span>':"")+'</div>'+(x.bio?'<p class="t2" style="font-size:13px;margin:8px 0 0">'+E(x.bio)+'</p>':"")+(ph?'<div style="display:flex;gap:8px;margin-top:10px"><a class="btn r" style="flex:1;text-align:center;text-decoration:none" href="tel:'+ph+'">اتصال</a><a class="btn" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+ph.replace(/^\+/,"")+'">واتساب</a></div>':'<p class="t2" style="font-size:12px;margin:8px 0 0">الطبيب لا يعرض رقمه. انشر طلب مساعدة من المنتدى ليراه.</p>')+'</div>'
+          }).join("");
+        }catch(e){L.innerHTML='<p class="t2">تعذّر تحميل الأطباء. تأكد من الإنترنت وحاول مرة أخرى.</p>'}
+      }
+      document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#dnb");if(t){openDocs();return}if(e.target.closest&&e.target.closest("#dnx"))hideSheet("dn")});
+    })();
+    </script>
+<script>
       /* ===== المنتدى: طلبات المساعدة ===== */
       (function () {
         let tab = "near", docs = [], unsub = null, cur = null, curUnsub = [], mine = [], unsubMine = null;

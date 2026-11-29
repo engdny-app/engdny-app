@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#E01B27</item>
+        <item name="colorPrimaryDark">#0B0B0F</item>
+        <item name="colorAccent">#E01B27</item>
+        <item name="android:windowBackground">@color/eg_bg</item>
+        <item name="android:statusBarColor">@color/eg_bg</item>
+        <item name="android:navigationBarColor">@color/eg_bg</item>
+                <item name="android:overScrollMode">never</item>
+    </style>
+    <style name="AppTheme.NoActionBar" parent="AppTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@color/eg_bg</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="windowSplashScreenBackground">@color/eg_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+    </style>
+</resources>
