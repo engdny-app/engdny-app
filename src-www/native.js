@@ -47,6 +47,60 @@
     "html.native #sp .ldr i{animation:ld 14s linear forwards!important}" +
     "html.native #sp .s{animation:egup 1s 1.6s both!important}";
   document.head.appendChild(st2);
+
+  /* contact picker: one contact via the system picker, no contacts permission */
+  function setupPick() {
+    var cn = document.getElementById("cn");
+    if (!cn || document.getElementById("egpick")) return;
+    var b = document.createElement("button");
+    b.id = "egpick"; b.type = "button"; b.className = "btn sec";
+    b.style.cssText = "width:100%;margin-bottom:8px";
+    b.textContent = "اختيار من جهات الاتصال";
+    cn.parentNode.insertBefore(b, cn);
+    b.onclick = function () {
+      var E = P("EngdnyNative");
+      if (!E || !E.pickContact) return;
+      var ok = true;
+      try { ok = localStorage.eg_pickok === "1" || confirm("سيفتح التطبيق قائمة جهات الاتصال لتختار شخصًا واحدًا فقط. لا نقرأ باقي جهاتك ولا نرفعها. المتابعة؟"); } catch (e) {}
+      if (!ok) return;
+      try { localStorage.eg_pickok = "1"; } catch (e) {}
+      E.pickContact().then(function (r) {
+        if (!r || r.cancelled) return;
+        document.getElementById("cn").value = r.name || "";
+        document.getElementById("cp").value = String(r.phone || "").replace(/[^\d+]/g, "");
+      }).catch(function () {});
+    };
+  }
+  document.addEventListener("DOMContentLoaded", function () { setupPick(); setTimeout(setupPick, 3000); });
+
+  /* explainer before each system permission prompt, shown once per permission, only when the feature is used */
+  window.__explain = explain;
+  function explain(key, msg) {
+    try { if (localStorage["eg_ex_" + key] === "1") return true; } catch (e) {}
+    var ok = true;
+    try { ok = confirm(msg); } catch (e) {}
+    if (ok) { try { localStorage["eg_ex_" + key] = "1"; } catch (e) {} }
+    return ok;
+  }
+  try {
+    var g = navigator.geolocation;
+    if (g) {
+      var gc = g.getCurrentPosition.bind(g), gw = g.watchPosition.bind(g);
+      var LM = "نحتاج موقعك لإرسال مكانك مع رسالة الاستغاثة وإظهار أقرب مستشفى وطبيب. لا يُستخدم إلا عند استعمال هذه المزايا. المتابعة؟";
+      g.getCurrentPosition = function (a, b, c) { if (!explain("loc", LM)) { b && b({ code: 1, message: "denied" }); return; } return gc(a, b, c); };
+      g.watchPosition = function (a, b, c) { if (!explain("loc", LM)) { b && b({ code: 1, message: "denied" }); return 0; } return gw(a, b, c); };
+    }
+  } catch (e) {}
+  try {
+    var md = navigator.mediaDevices;
+    if (md && md.getUserMedia) {
+      var gu = md.getUserMedia.bind(md);
+      md.getUserMedia = function (cs) {
+        if (cs && cs.audio && !explain("mic", "نستخدم الميكروفون فقط لتسجيل صوتي أثناء الاستغاثة. لا يُسجَّل شيء قبل أن تطلب ذلك. المتابعة؟")) return Promise.reject(new DOMException("denied", "NotAllowedError"));
+        return gu(cs);
+      };
+    }
+  } catch (e) {}
   function P(n) { try { return C.registerPlugin(n); } catch (e) { return null; } }
   var App = P("App"), SB = P("StatusBar"), SS = P("SplashScreen"), Br = P("Browser"), Hp = P("Haptics");
   function FAP() { return (C.Plugins && C.Plugins.FirebaseAuthentication) || C.registerPlugin("FirebaseAuthentication"); }
@@ -95,6 +149,7 @@
     if (LN) LN.schedule({ notifications: [{ id: (nid = (nid + 1) % 2000000000), title: String(title || "انجدني"), body: String(opts.body || ""), smallIcon: "ic_stat_engdny", iconColor: "#E01B27" }] }).catch(function () {});
   }
   NativeNotification.requestPermission = function (cb) {
+    if (!explain("notif", "سنرسل لك إشعارات التنبيهات والإعلانات المهمة من انجدني ورسائل المساعدة. يمكنك إيقافها في أي وقت من الإعدادات. المتابعة؟")) return Promise.resolve("default").then(function (v) { if (cb) cb(v); return v; });
     return (LN ? LN.requestPermissions().then(function (r) { nperm = mapPerm(r); return nperm; }) : Promise.resolve("denied")).catch(function () { return "denied"; }).then(function (v) { if (cb) cb(v); return v; });
   };
   Object.defineProperty(NativeNotification, "permission", { get: function () { return nperm; } });
@@ -102,9 +157,7 @@
   try {
     if (window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.showNotification = function (t, o) { NativeNotification(t, o); return Promise.resolve(); };
   } catch (e) {}
-  refreshPerm().then(function (p) {
-    if (p === "default") setTimeout(function () { NativeNotification.requestPermission(); }, 16000);
-  });
+  refreshPerm();
 
   /* hardware back: close a sheet, else go home, else minimise */
   var lastBack = 0;

@@ -2122,7 +2122,7 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           try {
             const PN = window.__nat.P("PushNotifications");
             let pm = await PN.checkPermissions();
-            if (pm.receive !== "granted") pm = await PN.requestPermissions();
+            if (pm.receive !== "granted") { if (window.__explain && !window.__explain("notif", "سنرسل لك إشعارات التنبيهات والإعلانات المهمة من انجدني ورسائل المساعدة. يمكنك إيقافها في أي وقت من الإعدادات. المتابعة؟")) { pushSt.err = "لم تسمح بالإشعارات"; paintNst(); return false; } pm = await PN.requestPermissions(); }
             if (pm.receive !== "granted") { pushSt.err = "الإذن غير ممنوح"; paintNst(); return false; }
             try { await PN.createChannel({ id: "engdny_alerts", name: "تنبيهات انجدني", importance: 5, sound: "default", vibration: true, visibility: 1 }); } catch (e) {}
             if (!window.__pnL) {

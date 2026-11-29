@@ -166,7 +166,7 @@ $("#me_ed").onclick=function(){fillReg(DOC);window.__editing=DOC;show("reg")};
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});$("#t-rq").classList.toggle("hide",b.dataset.t!=="rq");$("#t-me").classList.toggle("hide",b.dataset.t!=="me")}});
 async function getPos(){
   try{
-    if(NATIVE){var G=plug("Geolocation");var pm=await G.checkPermissions();if(pm.location!=="granted"&&pm.coarseLocation!=="granted")pm=await G.requestPermissions();var p=await G.getCurrentPosition({enableHighAccuracy:false,timeout:15000});return {lat:p.coords.latitude,lng:p.coords.longitude}}
+    if(NATIVE){var G=plug("Geolocation");var pm=await G.checkPermissions();if(pm.location!=="granted"&&pm.coarseLocation!=="granted"){if(localStorage.eg_ex_loc!=="1"){if(!confirm("نحتاج موقعك التقريبي فقط ليظهر اسمك للناس القريبين منك عندما تكون متاحًا. لا نتتبع موقعك في الخلفية. المتابعة؟"))return null;localStorage.eg_ex_loc="1"}pm=await G.requestPermissions()}var p=await G.getCurrentPosition({enableHighAccuracy:false,timeout:15000});return {lat:p.coords.latitude,lng:p.coords.longitude}}
     return await new Promise(function(res){navigator.geolocation?navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude})},function(){res(null)},{timeout:15000}):res(null)});
   }catch(e){return null}
 }
