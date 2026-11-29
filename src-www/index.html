@@ -1016,6 +1016,13 @@
     </div>
     
     <style>
+.bg:before{content:"";position:absolute;left:-25%;top:-25%;width:150%;height:150%;background:radial-gradient(38% 30% at 18% 14%,rgba(224,27,39,.20),transparent 70%),radial-gradient(34% 28% at 85% 28%,rgba(59,130,246,.20),transparent 70%),radial-gradient(40% 30% at 70% 88%,rgba(43,182,115,.16),transparent 70%),radial-gradient(30% 24% at 12% 78%,rgba(168,85,247,.14),transparent 70%);animation:egmesh 22s ease-in-out infinite alternate}
+.bg:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background-image:radial-gradient(rgba(120,140,170,.28) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 60%,rgba(0,0,0,.35));mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 60%,rgba(0,0,0,.35));opacity:.5}
+@keyframes egmesh{to{transform:translate(4%,5%) rotate(4deg) scale(1.06)}}
+:root[data-theme="dark"] .bg:after{background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.4px)}
+@media(prefers-reduced-motion:reduce){.bg:before{animation:none}}
+</style>
+<style>
 #pko,.ldr{display:none!important}
 #tour{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);background:radial-gradient(120% 80% at 50% 0,#1b2a44,#05070d 70%);color:#fff;font-family:inherit;direction:rtl;overflow:hidden}
 #tour.on{display:flex;animation:tfade .5s ease}
