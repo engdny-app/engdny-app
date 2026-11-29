@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "319372396331",
+    "project_id": "engdny-app",
+    "storage_bucket": "engdny-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:319372396331:android:759353f09ef69b5be1276e",
+        "android_client_info": {
+          "package_name": "com.engdny.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "319372396331-6t5dv7uf9ib4empau1661our9aj2g8ma.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.engdny.app",
+            "certificate_hash": "832333c86732f06db473a51002b3add66df0d9bf"
+          }
+        },
+        {
+          "client_id": "319372396331-3sion5vl88j61a348fj53kvrk2loehbo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjhHcJNzoNUZIxqmpM90n-u3BvMOnO_6c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "319372396331-3sion5vl88j61a348fj53kvrk2loehbo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
