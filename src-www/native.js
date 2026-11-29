@@ -51,13 +51,17 @@
   var App = P("App"), SB = P("StatusBar"), SS = P("SplashScreen"), Br = P("Browser"), Hp = P("Haptics");
   function FAP() { return (C.Plugins && C.Plugins.FirebaseAuthentication) || C.registerPlugin("FirebaseAuthentication"); }
   window.__nat = { App: App, Br: Br, Hp: Hp, P: P, FA: FAP };
-  setTimeout(function () {
+  if (/sdk_gphone|Android SDK|Emulator|generic_x86/i.test(navigator.userAgent)) setTimeout(function () {
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:100000;font:10px monospace;color:#0f0;background:#000;padding:2px;pointer-events:none;direction:ltr";
+    document.body.appendChild(d);
+    function lg(m) { d.textContent += m + " | "; }
     try {
       var f = FAP();
-      console.log("EGDIAG plugin type=" + typeof f + " signIn=" + typeof (f && f.signInWithGoogle) + " keys=" + Object.keys(C.Plugins || {}).join(","));
-      f.getCurrentUser().then(function (r) { console.log("EGDIAG bridge ok " + JSON.stringify(r)); }, function (e) { console.log("EGDIAG bridge err " + JSON.stringify(e) + (e && e.message)); });
-    } catch (e) { console.log("EGDIAG throw " + (e && e.message)); }
-  }, 4000);
+      lg("FA=" + typeof f + " signIn=" + typeof (f && f.signInWithGoogle) + " plugins=" + Object.keys(C.Plugins || {}).length);
+      f.getCurrentUser().then(function (r) { lg("bridge ok"); }, function (e) { lg("bridge err " + (e && (e.message || e.code))); });
+    } catch (e) { lg("throw " + (e && e.message)); }
+  }, 3000);
 
   function lum(c) {
     var m = (c || "").match(/\d+/g); if (!m) return 0;
