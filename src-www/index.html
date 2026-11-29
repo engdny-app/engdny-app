@@ -805,6 +805,8 @@
         margin: auto;
       }
       .lg {
+        width: 260px;
+        max-width: 70%;
         width: min(260px, 70%);
         height: auto;
         filter: drop-shadow(0 10px 36px rgba(255, 59, 71, 0.45));
@@ -988,7 +990,7 @@
 @keyframes was{0%,60%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.wabar,.wabar:before,.wabar .wal,.wabar .wal i{animation:none}}
 @media (min-width:1000px){.wabar{bottom:22px}}
-.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.lite .wabar,.lite .wabar:before,.lite .wabar .wal,.lite .wabar .wal i{animation:none!important}
+.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.lite .sheet{background:var(--bg)!important}.lite .ov{background:rgba(5,7,13,.88)!important}.lite .wabar,.lite .wabar:before,.lite .wabar .wal,.lite .wabar .wal i{animation:none!important}
 .watop{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;color:#fff!important;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap;background:linear-gradient(180deg,#2fe27a,#0e9f4f);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(37,211,102,.45);position:relative;overflow:hidden;flex:none;animation:wag2 2.6s ease-out infinite}
 .watop:before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:was 3.4s ease-in-out infinite}
 .watop .wi{position:relative;width:24px;height:24px;border-radius:50%;background:#fff;color:#1fb85a;display:flex;align-items:center;justify-content:center;animation:wab 1.8s ease-in-out infinite}.watop .wi svg{width:16px;height:16px}
