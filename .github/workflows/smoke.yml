@@ -1,0 +1,48 @@
+name: Smoke test APK on emulator
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag (empty = latest)"
+        required: false
+        default: ""
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [22, 28]
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p engdny.apk; else gh release download -R "$GITHUB_REPOSITORY" -p engdny.apk; fi
+          ls -la engdny.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86
+          target: default
+          force-avd-creation: false
+          disable-animations: true
+          script: bash -c "adb install -r engdny.apk && adb logcat -c && adb shell monkey -p com.engdny.app -c android.intent.category.LAUNCHER 1 && sleep 25 && (adb shell pidof com.engdny.app > pid.txt || true) && adb logcat -d > logcat.txt; adb exec-out screencap -p > shot.png; cat pid.txt"
+      - name: Summarize
+        if: always()
+        run: |
+          echo "pid: $(cat pid.txt 2>/dev/null)"
+          grep -n "FATAL EXCEPTION" -A 25 logcat.txt | head -80 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-api${{ matrix.api }}
+          path: |
+            logcat.txt
+            shot.png
+            pid.txt
