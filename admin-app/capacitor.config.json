@@ -1,0 +1,38 @@
+{
+  "appId": "com.engdny.admin",
+  "appName": "انجدني الإدارة",
+  "webDir": "www",
+  "backgroundColor": "#0b0b0f",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b0b0f"
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "tile.openstreetmap.org"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#05070D",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false
+    },
+    "Keyboard": {
+      "resize": "body"
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}

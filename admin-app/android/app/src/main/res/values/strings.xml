@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">انجدني الإدارة</string>
+    <string name="title_activity_main">انجدني الإدارة</string>
+    <string name="package_name">com.engdny.admin</string>
+    <string name="custom_url_scheme">com.engdny.admin</string>
+</resources>

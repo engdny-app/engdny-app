@@ -1,0 +1,53 @@
+name: Build admin APK
+on:
+  push:
+    branches: [main]
+    paths: ['admin-app/**','.github/workflows/build-admin.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: admin-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+        working-directory: admin-app
+      - run: node build-www.js && npx cap sync android
+        working-directory: admin-app
+      - name: Decode keystore
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/engdny-release.jks"
+      - name: Build release APK
+        working-directory: admin-app/android
+        env:
+          KS_PATH: ${{ runner.temp }}/engdny-release.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          cp admin-app/android/app/build/outputs/apk/release/app-release.apk out/engdny-admin.apk
+          sha256sum out/engdny-admin.apk | tee out/engdny-admin.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engdny-admin-apk
+          path: out/*
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="admin-v1.0.0-${{ github.run_number }}"
+          gh release create "$TAG" out/engdny-admin.apk out/engdny-admin.apk.sha256 --title "ENGDNY Admin $TAG" --notes "Signed release APK built by GitHub Actions." --latest=false
