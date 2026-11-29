@@ -1,0 +1,50 @@
+name: Smoke test doctor APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag (empty = latest)"
+        required: false
+        default: ""
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [22, 26, 28, 30]
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/checkout@v4
+      - name: Download APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p engdny-doctor.apk; else gh release list -R x >/dev/null 2>&1; echo no-latest; exit 1; gh release download -R "$GITHUB_REPOSITORY" -p engdny-doctor.apk; fi
+          ls -la engdny-doctor.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86
+          target: default
+          force-avd-creation: false
+          disable-animations: true
+          script: bash ./doctor-app/smoke.sh
+      - name: Summarize
+        if: always()
+        run: |
+          echo "pid: $(cat pid.txt 2>/dev/null)"
+          grep -n "FATAL EXCEPTION" -A 25 logcat.txt | head -60 || true
+          if grep -q "FATAL EXCEPTION" logcat.txt; then echo CRASH; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-api${{ matrix.api }}
+          path: |
+            logcat.txt
+            shot.png
+            pid.txt
