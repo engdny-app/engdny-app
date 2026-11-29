@@ -101,6 +101,53 @@
       };
     }
   } catch (e) {}
+
+  /* optional automatic SOS SMS (off by default). Calls are never automatic. */
+  function smsHref(h) {
+    var m = /^sms:(?:\/open\?addresses=)?([^?&]*)/.exec(h) || [];
+    var b = /[?&]body=([^&]*)/.exec(h);
+    var nums = decodeURIComponent(m[1] || "").split(/[,;]/).filter(Boolean);
+    return { nums: nums, body: b ? decodeURIComponent(b[1]) : "" };
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="sms:"]');
+    if (!a) return;
+    var on = false;
+    try { on = localStorage.eg_autosms === "1"; } catch (x) {}
+    if (!on) return;
+    var E = P("EngdnyNative");
+    if (!E || !E.sendSms) return;
+    e.preventDefault(); e.stopPropagation();
+    var d = smsHref(a.getAttribute("href"));
+    E.sendSms({ numbers: d.nums, body: d.body }).then(function (r) {
+      try { alert("تم إرسال رسالة الاستغاثة تلقائيًا إلى " + r.sent + " من جهات الاتصال."); } catch (x) {}
+    }).catch(function () {
+      try { alert("تعذّر الإرسال التلقائي. سنفتح تطبيق الرسائل لتضغط إرسال بنفسك."); } catch (x) {}
+      location.href = a.getAttribute("href");
+    });
+  }, true);
+  function setupAuto() {
+    var host = document.getElementById("pml");
+    if (!host || document.getElementById("egauto")) return;
+    var c = document.createElement("div");
+    c.id = "egauto"; c.className = "g pr";
+    c.innerHTML = '<div style="flex:1"><b>إرسال الاستغاثة تلقائيًا بالرسائل (اختياري)</b><div class="t2 s">مغلق افتراضيًا. عند تفعيله ترسل رسالة SOS بموقعك إلى جهات اتصالك مباشرة دون فتح تطبيق الرسائل. لا يتصل أبدًا بأرقام الطوارئ تلقائيًا. قد يحتاج خطوة «السماح بالإعدادات المقيّدة» من إعدادات التطبيق على أندرويد 13 فأحدث، وقد تحسب شركة الاتصالات رسوم الرسائل.</div></div><button class="btn" id="egautob" style="padding:8px 16px"></button>';
+    host.parentNode.insertBefore(c, host);
+    var btn = c.querySelector("#egautob");
+    function paint() { var on = localStorage.eg_autosms === "1"; btn.textContent = on ? "إيقاف" : "تفعيل"; }
+    paint();
+    btn.onclick = function () {
+      var E = P("EngdnyNative");
+      if (!E) return;
+      if (localStorage.eg_autosms === "1") { localStorage.eg_autosms = "0"; paint(); return; }
+      if (!confirm("سيُرسل التطبيق رسالة الاستغاثة تلقائيًا من رقمك إلى جهات الاتصال التي أضفتها فقط، عند الضغط على إرسال. المتابعة؟")) return;
+      E.requestSms().then(function (r) {
+        if (r && r.granted) { localStorage.eg_autosms = "1"; paint(); alert("تم التفعيل."); return; }
+        if (confirm("لم يُمنح إذن الرسائل. على أندرويد 13 فأحدث: افتح إعدادات التطبيق، اضغط على النقاط الثلاث أعلى الشاشة واختر «السماح بالإعدادات المقيّدة»، ثم ادخل «الأذونات» وفعّل «الرسائل». نفتح الإعدادات الآن؟")) E.openSettings();
+      }).catch(function () {});
+    };
+  }
+  document.addEventListener("DOMContentLoaded", function () { setupAuto(); setTimeout(setupAuto, 3000); });
   function P(n) { try { return C.registerPlugin(n); } catch (e) { return null; } }
   var App = P("App"), SB = P("StatusBar"), SS = P("SplashScreen"), Br = P("Browser"), Hp = P("Haptics");
   function FAP() { return (C.Plugins && C.Plugins.FirebaseAuthentication) || C.registerPlugin("FirebaseAuthentication"); }
