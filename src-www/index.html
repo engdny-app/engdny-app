@@ -1025,8 +1025,8 @@
 #tour .tsl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transform:translateX(40px);transition:opacity .45s,transform .45s;pointer-events:none}
 #tour .tsl.on{opacity:1;transform:none}
 #tour .tsl.off{transform:translateX(-40px)}
-.tph{position:relative;width:min(46vw,170px);aspect-ratio:9/18;max-height:42vh;border-radius:26px;border:3px solid #38465f;background:#0c1220;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);animation:tfloat 4s ease-in-out infinite}
-.tph.b{animation-delay:-2s;width:min(34vw,128px);position:absolute;opacity:.75;z-index:0}
+.tph{position:relative;width:150px;height:300px;border-radius:26px;border:3px solid #38465f;background:#0c1220;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);animation:tfloat 4s ease-in-out infinite}
+.tph.b{animation-delay:-2s;width:112px;height:224px;position:absolute;opacity:.75;z-index:0}
 .tph:before{content:"";position:absolute;top:6px;left:50%;width:34%;height:5px;margin-left:-17%;border-radius:4px;background:#222c40;z-index:3}
 @keyframes tfloat{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
 .tph .scr{position:absolute;left:0;right:0;top:0;animation:tscroll 6s ease-in-out infinite;padding:20px 8px 8px;display:flex;flex-direction:column;gap:8px}
@@ -1053,6 +1053,7 @@
 #tour .tbt{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px}
 #tour .tdt{display:flex;gap:8px}#tour .tdt b{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);transition:.3s}#tour .tdt b.on{width:24px;background:#e01b27}
 #tour .tnx{width:100%;border:0;border-radius:16px;padding:15px;background:#e01b27;color:#fff;font:inherit;font-size:17px;font-weight:700}
+@media(max-height:620px){.tph{width:120px;height:240px}.tph.b{width:90px;height:180px}}
 @media(prefers-reduced-motion:reduce){.tph,.tph .scr,.tph .bx i,.tph .msg,.tph .pin,.tph .ring,.tph .mp:before{animation:none!important}}
 </style>
 <div id="tour" role="dialog" aria-label="جولة التطبيق">
