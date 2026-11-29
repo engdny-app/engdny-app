@@ -1015,7 +1015,65 @@
       </div>
     </div>
     
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <style>
+#pko,.ldr{display:none!important}
+#tour{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);background:radial-gradient(120% 80% at 50% 0,#1b2a44,#05070d 70%);color:#fff;font-family:inherit;direction:rtl;overflow:hidden}
+#tour.on{display:flex;animation:tfade .5s ease}
+@keyframes tfade{from{opacity:0}to{opacity:1}}
+#tour .tsk{align-self:flex-start;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:20px;padding:8px 16px;font:inherit;font-size:14px}
+#tour .tst{flex:1;width:100%;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+#tour .tsl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transform:translateX(40px);transition:opacity .45s,transform .45s;pointer-events:none}
+#tour .tsl.on{opacity:1;transform:none}
+#tour .tsl.off{transform:translateX(-40px)}
+.tph{position:relative;width:min(46vw,170px);aspect-ratio:9/18;max-height:42vh;border-radius:26px;border:3px solid #38465f;background:#0c1220;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);animation:tfloat 4s ease-in-out infinite}
+.tph.b{animation-delay:-2s;width:min(34vw,128px);position:absolute;opacity:.75;z-index:0}
+.tph:before{content:"";position:absolute;top:6px;left:50%;width:34%;height:5px;margin-left:-17%;border-radius:4px;background:#222c40;z-index:3}
+@keyframes tfloat{0%,100%{transform:translateY(8px)}50%{transform:translateY(-10px)}}
+.tph .scr{position:absolute;left:0;right:0;top:0;animation:tscroll 6s ease-in-out infinite;padding:20px 8px 8px;display:flex;flex-direction:column;gap:8px}
+@keyframes tscroll{0%,12%{transform:translateY(0)}50%,62%{transform:translateY(-32%)}100%{transform:translateY(0)}}
+.tph .bx{height:34px;border-radius:10px;background:linear-gradient(135deg,#223350,#16213a);display:flex;align-items:center;gap:6px;padding:0 8px}
+.tph .bx i{width:14px;height:14px;border-radius:50%;background:#e01b27;flex:none;animation:tpulse 1.6s infinite}
+.tph .bx u{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.tph .bx.r{background:linear-gradient(135deg,#e01b27,#8f0d16);height:44px;justify-content:center}
+.tph .bx.r svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+@keyframes tpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+.tph .mp{position:absolute;inset:0;background:#142036;overflow:hidden}
+.tph .mp:before{content:"";position:absolute;inset:-30%;background:repeating-linear-gradient(60deg,transparent 0 22px,rgba(255,255,255,.06) 22px 24px),repeating-linear-gradient(-30deg,transparent 0 30px,rgba(255,255,255,.05) 30px 32px);animation:tmap 8s linear infinite}
+@keyframes tmap{to{transform:translate(-40px,60px)}}
+.tph .pin{position:absolute;width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e01b27;left:48%;top:44%;animation:tdrop 2.4s ease-in-out infinite}
+.tph .pin.g{background:#2bb673;left:22%;top:62%;animation-delay:-.8s}.tph .pin.c{background:#3b82f6;left:68%;top:28%;animation-delay:-1.6s}
+@keyframes tdrop{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.tph .ring{position:absolute;left:48%;top:44%;width:16px;height:16px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #e01b27;animation:tring 2.4s ease-out infinite}
+@keyframes tring{from{transform:scale(1);opacity:.9}to{transform:scale(5);opacity:0}}
+.tph .msg{align-self:flex-start;height:26px;width:70%;border-radius:12px 12px 12px 3px;background:#223350;animation:tin 5s ease-in-out infinite}
+.tph .msg.m{align-self:flex-end;background:#e01b27;width:55%;border-radius:12px 12px 3px 12px;animation-delay:-2s}
+@keyframes tin{0%{opacity:0;transform:translateY(20px)}15%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+#tour h2{margin:0;font-size:24px;text-align:center}
+#tour p{margin:0;max-width:320px;text-align:center;font-size:15px;line-height:1.7;opacity:.85}
+#tour .tbt{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#tour .tdt{display:flex;gap:8px}#tour .tdt b{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);transition:.3s}#tour .tdt b.on{width:24px;background:#e01b27}
+#tour .tnx{width:100%;border:0;border-radius:16px;padding:15px;background:#e01b27;color:#fff;font:inherit;font-size:17px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.tph,.tph .scr,.tph .bx i,.tph .msg,.tph .pin,.tph .ring,.tph .mp:before{animation:none!important}}
+</style>
+<div id="tour" role="dialog" aria-label="جولة التطبيق">
+<button class="tsk" id="tsk">تخطّي</button>
+<div class="tst">
+<div class="tsl"><div class="tph b" style="transform:translateX(-90px) rotate(-8px)"><div class="scr"><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div></div></div><div class="tph"><div class="scr"><div class="bx r"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div></div></div><h2>أمانك في ضغطة واحدة</h2><p>زر الطوارئ يوصّل موقعك لعائلتك ولأرقام الطوارئ فورًا.</p></div>
+<div class="tsl"><div class="tph"><div class="mp"><span class="ring"></span><span class="pin"></span><span class="pin g"></span><span class="pin c"></span></div></div><h2>خريطة تشتغل حتى دون إنترنت</h2><p>أقرب مستشفيات وصيدليات وأماكن آمنة، محفوظة على جوالك.</p></div>
+<div class="tsl"><div class="tph"><div class="scr"><div class="msg"></div><div class="msg m"></div><div class="msg"></div><div class="msg m"></div><div class="msg"></div><div class="msg m"></div><div class="msg"></div></div></div><h2>المنتدى وطلبات المساعدة</h2><p>اطلب مساعدة وتابع الردود من الناس حواليك.</p></div>
+<div class="tsl"><div class="tph"><div class="scr"><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div><div class="bx r"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div><div class="bx"><i></i><u></u></div></div></div><h2>أنت المتحكم</h2><p>الموقع والإشعارات والميكروفون لا تتفعّل إلا بموافقتك، وتقدر تغيّرها بأي وقت.</p></div>
+</div>
+<div class="tbt"><div class="tdt"><b></b><b></b><b></b><b></b></div><button class="tnx" id="tnx">التالي</button></div>
+</div>
+<script>
+(function(){var t=document.getElementById("tour"),sl=t.querySelectorAll(".tsl"),dt=t.querySelectorAll(".tdt b"),i=0,cb;
+function show(n){for(var k=0;k<sl.length;k++){sl[k].className="tsl"+(k==n?" on":k<n?" off":"");dt[k].className=k==n?"on":""}document.getElementById("tnx").textContent=n==sl.length-1?"ابدأ":"التالي"}
+function done(){try{localStorage.setItem("eg_tour1","1")}catch(e){}t.style.opacity=0;t.style.transition="opacity .35s";setTimeout(function(){t.classList.remove("on");cb&&cb()},350)}
+document.getElementById("tnx").onclick=function(){i<sl.length-1?show(++i):done()};
+document.getElementById("tsk").onclick=done;
+window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
+</script>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
         <symbol id="i-home" viewBox="0 0 24 24">
           <path d="M3 11l9-8 9 8M5 9.5V20h14V9.5" />
@@ -3356,7 +3414,10 @@
           }
           if (r && r.user) gglOk(r.user);
         } catch (e) {
-          gglErr(e);
+          if (window.__native && e && !/cancel/i.test(String(e.code || "") + String(e.message || ""))) {
+            snd("no");
+            toast("تعذّر دخول جوجل (" + String(e.code || e.message || "?").slice(0, 60) + ") — جرّب تاني أو كمّل كضيف");
+          } else gglErr(e);
         } finally {
           b.disabled = false;
         }
@@ -3804,8 +3865,12 @@
         document.fonts.ready.then(moveLens);
       setTimeout(() => {
         hideSheet("sp");
-        setTimeout(next, 450);
-      }, 2500);
+        setTimeout(function () {
+          var seen = 1;
+          try { seen = localStorage.getItem("eg_tour1"); } catch (e) {}
+          if (!seen && window.__tour) window.__tour(next); else next();
+        }, 450);
+      }, window.__native ? 14000 : 2500);
     </script>
 
     <script>

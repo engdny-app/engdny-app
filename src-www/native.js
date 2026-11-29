@@ -31,6 +31,22 @@
     "html.native *{filter:none!important}" +
     "html.native .msg{-webkit-user-select:text;user-select:text}";
   document.head.appendChild(st);
+
+  var st2 = document.createElement("style");
+  st2.textContent =
+    "html.native{--gs:#fff;--gs2:#f3f7fd}" +
+    "@media (prefers-color-scheme:dark){html.native:not([data-theme=light]){--gs:#161c29;--gs2:#10151f}}" +
+    "html.native[data-theme=dark]{--gs:#161c29;--gs2:#10151f}" +
+    "html.native[data-theme=light]{--gs:#fff;--gs2:#f3f7fd}" +
+    "html.native .g{background:linear-gradient(160deg,var(--gs),var(--gs2))!important;border-color:rgba(127,127,127,.2)!important;box-shadow:0 4px 14px rgba(0,0,0,.12)!important}" +
+    "@keyframes egbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}" +
+    "@keyframes egpulse{0%,100%{opacity:.35}50%{opacity:1}}" +
+    "@keyframes egup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" +
+    "html.native #sp .lg{animation:lg 1.1s cubic-bezier(.2,1.2,.3,1) both,egbeat 1.6s 1.2s ease-in-out infinite!important}" +
+    "html.native #sp .ecg path{animation:dw 1.6s .5s ease-out forwards,egpulse 1.8s 2.2s ease-in-out infinite!important}" +
+    "html.native #sp .ldr i{animation:ld 14s linear forwards!important}" +
+    "html.native #sp .s{animation:egup 1s 1.6s both!important}";
+  document.head.appendChild(st2);
   function P(n) { try { return C.registerPlugin(n); } catch (e) { return null; } }
   var App = P("App"), SB = P("StatusBar"), SS = P("SplashScreen"), Br = P("Browser"), Hp = P("Haptics");
   window.__nat = { App: App, Br: Br, Hp: Hp, P: P };
@@ -54,6 +70,28 @@
     new MutationObserver(paintBar).observe(H, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme:dark)").addEventListener && matchMedia("(prefers-color-scheme:dark)").addEventListener("change", paintBar);
     setTimeout(function () { SS && SS.hide && SS.hide().catch(function () {}); }, 300);
+  });
+
+
+  /* ---- real Android notifications: permission prompt (Android 13+) + local notifications ---- */
+  var LN = P("LocalNotifications");
+  var nperm = "default", nid = 1000;
+  function mapPerm(r) { var v = r && r.display; return v === "granted" ? "granted" : v === "denied" ? "denied" : "default"; }
+  function refreshPerm() { return LN ? LN.checkPermissions().then(function (r) { nperm = mapPerm(r); return nperm; }).catch(function () { return nperm; }) : Promise.resolve(nperm); }
+  function NativeNotification(title, opts) {
+    opts = opts || {};
+    if (LN) LN.schedule({ notifications: [{ id: (nid = (nid + 1) % 2000000000), title: String(title || "انجدني"), body: String(opts.body || ""), smallIcon: "ic_stat_engdny", iconColor: "#E01B27" }] }).catch(function () {});
+  }
+  NativeNotification.requestPermission = function (cb) {
+    return (LN ? LN.requestPermissions().then(function (r) { nperm = mapPerm(r); return nperm; }) : Promise.resolve("denied")).catch(function () { return "denied"; }).then(function (v) { if (cb) cb(v); return v; });
+  };
+  Object.defineProperty(NativeNotification, "permission", { get: function () { return nperm; } });
+  try { Object.defineProperty(window, "Notification", { value: NativeNotification, configurable: true, writable: true }); } catch (e) { window.Notification = NativeNotification; }
+  try {
+    if (window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.showNotification = function (t, o) { NativeNotification(t, o); return Promise.resolve(); };
+  } catch (e) {}
+  refreshPerm().then(function (p) {
+    if (p === "default") setTimeout(function () { NativeNotification.requestPermission(); }, 16000);
   });
 
   /* hardware back: close a sheet, else go home, else minimise */

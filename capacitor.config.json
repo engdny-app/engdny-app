@@ -3,12 +3,40 @@
   "appName": "انجدني",
   "webDir": "www",
   "backgroundColor": "#0b0b0f",
-  "android": { "allowMixedContent": false, "backgroundColor": "#0b0b0f" },
-  "server": { "androidScheme": "https", "allowNavigation": ["*.firebaseapp.com","*.googleapis.com","tile.openstreetmap.org"] },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b0b0f"
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "tile.openstreetmap.org"
+    ]
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 600, "launchAutoHide": true, "backgroundColor": "#0b0b0f", "androidScaleType": "CENTER_INSIDE", "showSpinner": false },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#0b0b0f", "overlaysWebView": false },
-    "Keyboard": { "resize": "body" },
-    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] }
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#05070D",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false
+    },
+    "Keyboard": {
+      "resize": "body"
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_engdny",
+      "iconColor": "#E01B27"
+    }
   }
 }
