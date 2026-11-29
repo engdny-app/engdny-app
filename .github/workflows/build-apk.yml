@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['admin-app/**','.github/workflows/*admin*']
+    paths-ignore: ['push/**','.github/workflows/push.yml','admin-app/**','.github/workflows/*admin*']
   workflow_dispatch:
 permissions:
   contents: write

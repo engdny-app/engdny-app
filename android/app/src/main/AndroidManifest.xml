@@ -37,6 +37,9 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+            <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="engdny_alerts" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_engdny" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/eg_red" />
     </application>
 
     <!-- Permissions -->

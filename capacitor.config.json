@@ -37,6 +37,13 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_engdny",
       "iconColor": "#E01B27"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   },
   "loggingBehavior": "debug"

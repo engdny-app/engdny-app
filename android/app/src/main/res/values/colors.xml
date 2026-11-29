@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="eg_bg">#E8F0FA</color>
+    <color name="eg_red">#E01B27</color>
 </resources>

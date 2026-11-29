@@ -2076,6 +2076,30 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           .catch(() => {});
       }
       async function fbInitPush() {
+        if (window.__native) {
+          try {
+            const PN = window.__nat.P("PushNotifications");
+            let pm = await PN.checkPermissions();
+            if (pm.receive !== "granted") pm = await PN.requestPermissions();
+            if (pm.receive !== "granted") { pushSt.err = "الإذن غير ممنوح"; paintNst(); return false; }
+            try { await PN.createChannel({ id: "engdny_alerts", name: "تنبيهات انجدني", importance: 5, sound: "default", vibration: true, visibility: 1 }); } catch (e) {}
+            if (!window.__pnL) {
+              window.__pnL = 1;
+              PN.addListener("registration", (t) => {
+                const tok = t && t.value;
+                if (!tok) return;
+                pushSt.token = true; pushSt.err = ""; sv("ptok", tok); paintNst();
+                if (fbDb && fbUser)
+                  fbUserDoc().collection("tokens").doc(tok.slice(-30)).set({ token: tok, native: 1, ua: navigator.userAgent, ts: Date.now() }, { merge: true }).catch(() => {});
+              });
+              PN.addListener("registrationError", (e) => { pushSt.err = (e && e.error) || "تعذر تسجيل الجهاز"; paintNst(); });
+              PN.addListener("pushNotificationReceived", (n) => { notif((n && n.title) || "انجدني", (n && n.body) || "تنبيه جديد"); });
+            }
+            await PN.register();
+            pushSt.sw = true;
+            return true;
+          } catch (e) { pushSt.err = (e && (e.message || e.code)) || "خطأ"; paintNst(); return false; }
+        }
         if (!ENGDNY_CONFIG.firebase || !ENGDNY_CONFIG.vapidKey) {
           pushSt.err = "إعدادات ناقصة";
           paintNst();
