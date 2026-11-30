@@ -1676,20 +1676,6 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
             <button class="btn r" id="acvb" style="width:100%;margin-top:8px">إرسال للتوثيق</button>
           </div>
         </div>
-        <div id="dcv" style="display:none;border:1px solid #2a3140;border-radius:16px;padding:14px;margin:10px 0 2px">
-          <div style="font-weight:800;margin-bottom:6px">توثيق حساب الدكتور</div>
-          <div class="t2 s" id="dcvt">للدكاترة: ارفع كارنيه النقابة وصورة البطاقة، وبعد المراجعة تظهر علامة الطبيب الموثّق.</div>
-          <div id="dcvf2">
-            <div class="g fld" style="margin-top:8px"><input id="dcvs" maxlength="60" placeholder="التخصص" /></div>
-            <div class="g fld"><input id="dcvc" maxlength="80" placeholder="عنوان العيادة" /></div>
-            <div class="g fld"><input id="dcvp" maxlength="20" dir="ltr" placeholder="تليفون العيادة" /></div>
-            <label class="btn" style="width:100%;display:block;text-align:center;margin-top:8px">كارنيه النقابة<input id="dcvk" type="file" accept="image/*" style="display:none" /></label>
-            <div class="t2 s" id="dcvph" style="margin-top:6px"></div>
-            <label class="btn" style="width:100%;display:block;text-align:center;margin-top:8px">صورة البطاقة الشخصية<input id="dcvi" type="file" accept="image/*" style="display:none" /></label>
-            <div class="t2 s" id="dcvph2" style="margin-top:6px"></div>
-            <button class="btn r" id="dcvb" style="width:100%;margin-top:8px">إرسال للتوثيق</button>
-          </div>
-        </div>
         <button class="btn r" id="prs" style="width: 100%; height: 56px; font-size: 17px">
           حفظ ومتابعة
         </button>
@@ -3716,7 +3702,6 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         if (!fbDb || !fbUser) {
           box.style.display = "none";
           $("#acv").style.display = "none";
-          $("#dcv").style.display = "none";
           return;
         }
         box.style.display = "";
@@ -3738,9 +3723,8 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         }
         vBind();
         vRenderAcc();
-        vRenderDoc();
       }
-      let vBound = false, ACP = "", DCK = "", DCI = "";
+      let vBound = false, ACP = "";
       function vCompress(file, cb) {
         const r = new FileReader();
         r.onload = () => {
@@ -3771,8 +3755,6 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           };
         };
         pick("acvf", "acvph", (d) => (ACP = d));
-        pick("dcvk", "dcvph", (d) => (DCK = d));
-        pick("dcvi", "dcvph2", (d) => (DCI = d));
         const acc = $("#acvb");
         if (acc) acc.onclick = async () => {
           const name = ($("#acvn").value || "").trim();
@@ -3785,21 +3767,6 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           } catch (e) { toast("تعذر الإرسال: " + (e.code || "")); }
           acc.disabled = false;
         };
-        const dcb = $("#dcvb");
-        if (dcb) dcb.onclick = async () => {
-          const sp = ($("#dcvs").value || "").trim(), cl = ($("#dcvc").value || "").trim(), ph = ($("#dcvp").value || "").replace(/[^\d+]/g, "");
-          if (sp.length < 3) return toast("اكتب التخصص");
-          if (cl.length < 4) return toast("اكتب عنوان العيادة");
-          if (ph.length < 7) return toast("اكتب تليفون العيادة");
-          if (!DCK) return toast("ارفع صورة كارنيه النقابة");
-          if (!DCI) return toast("ارفع صورة البطاقة الشخصية");
-          dcb.disabled = true;
-          try {
-            await fbDb.collection("engdny_users").doc(fbUser.uid).set({ docSpec: sp, docClinic: cl, docPhone: ph, docCard: DCK, docId: DCI, docStatus: "pending", docAt: Date.now(), docReject: "" }, { merge: true });
-            S.vdoc = "pending"; vRenderDoc(); toast("تم الإرسال، هنراجعه ونبلغك");
-          } catch (e) { toast("تعذر الإرسال: " + (e.code || "")); }
-          dcb.disabled = false;
-        };
       }
       function vRenderAcc() {
         const b = $("#acv");
@@ -3811,17 +3778,6 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         else if (S.vacc === "pending") { t.textContent = "طلب التوثيق تحت المراجعة. هنبلغك أول ما يتراجع."; f.style.display = "none"; }
         else if (S.vacc === "rejected") { t.innerHTML = "تم رفض الطلب" + (S.vrej ? ": " + E(S.vrej) : "") + ". تقدر ترفع صورة أوضح وتاني."; f.style.display = ""; }
         else { t.textContent = "ارفع صورة بطاقتك الشخصية واسمك زي ما هو مكتوب فيها، وبعد المراجعة تظهر علامة التوثيق جنب اسمك."; f.style.display = ""; }
-      }
-      function vRenderDoc() {
-        const b = $("#dcv");
-        if (!b) return;
-        if (!S.vphone) { b.style.display = "none"; return; }
-        b.style.display = "";
-        const t = $("#dcvt"), f = $("#dcvf2");
-        if (S.vdoc === "approved") { t.innerHTML = badge(3) + ' <b>حسابك كدكتور موثّق</b>'; f.style.display = "none"; }
-        else if (S.vdoc === "pending") { t.textContent = "طلب توثيق الدكتور تحت المراجعة. هنبلغك أول ما يتراجع."; f.style.display = "none"; }
-        else if (S.vdoc === "rejected") { t.innerHTML = "تم رفض الطلب" + (S.vrejd ? ": " + E(S.vrejd) : "") + ". راجع البيانات وارفع صور أوضح وتاني."; f.style.display = ""; }
-        else { t.textContent = "للدكاترة: ارفع كارنيه النقابة وصورة البطاقة، وبعد المراجعة تظهر علامة الطبيب الموثّق."; f.style.display = ""; }
       }
       function vApply(x) {
         S.vphone = (x.phoneVerified && x.phone) ? x.phone : "";
