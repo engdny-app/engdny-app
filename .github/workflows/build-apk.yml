@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -38,6 +41,8 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/engdny.apk
           sha256sum out/engdny.apk | tee out/engdny.apk.sha256
+      - name: Refresh the other download from the live site
+        run: curl -fsSL https://engdny.web.app/files/engdny-doctor.dat -o site-engdny/files/engdny-doctor.dat || echo 'live fetch failed, keeping repo copy'
       - name: Copy APK to site download file
         run: cp out/engdny.apk site-engdny/files/engdny-app.dat
       - name: Deploy download file to engdny.web.app
