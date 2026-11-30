@@ -41,6 +41,14 @@ jobs:
           mkdir -p out
           cp doctor-app/android/app/build/outputs/apk/release/app-release.apk out/engdny-doctor.apk
           sha256sum out/engdny-doctor.apk | tee out/engdny-doctor.apk.sha256
+      - name: Copy APK to site download file
+        run: cp out/engdny-doctor.apk site-engdny/files/engdny-doctor.dat
+      - name: Deploy download file to engdny.web.app
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@13 deploy --only hosting:site --project engdny-app --non-interactive
       - uses: actions/upload-artifact@v4
         with:
           name: engdny-doctor-apk

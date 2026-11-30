@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['doctor-app/**','.github/workflows/*doctor*','push/**','.github/workflows/push.yml','admin-app/**','.github/workflows/*admin*']
+    paths-ignore: ['site-engdny/**','doctor-app/**','.github/workflows/*doctor*','push/**','.github/workflows/push.yml','admin-app/**','.github/workflows/*admin*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -38,6 +38,14 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/engdny.apk
           sha256sum out/engdny.apk | tee out/engdny.apk.sha256
+      - name: Copy APK to site download file
+        run: cp out/engdny.apk site-engdny/files/engdny-app.dat
+      - name: Deploy download file to engdny.web.app
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@13 deploy --only hosting:site --project engdny-app --non-interactive
       - uses: actions/upload-artifact@v4
         with:
           name: engdny-apk

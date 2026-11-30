@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خدمة العملاء | انجدني ENGDNY</title><meta name="description" content="تواصل مع خدمة عملاء تطبيق انجدني عبر واتساب، واطلب حذف حسابك وبياناتك.">
+<link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#e01b27">
+<style>body{margin:0;font:16px/1.8 "IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;background:#eef3fa;color:#0b1626}
+main{max-width:680px;margin:0 auto;padding:24px 18px 60px}h1{font-size:28px}h2{font-size:20px;margin-top:28px;color:#c20e1b}
+.c{background:#fff;border-radius:20px;padding:6px 22px 20px;box-shadow:0 10px 30px rgba(50,80,130,.15);margin-bottom:22px}
+.ag{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dbe4f0;border-radius:14px;padding:12px 14px;margin:10px 0}
+.ag small{color:#51647d;display:block}.b{background:#16a34a;color:#fff;text-decoration:none;border-radius:999px;padding:8px 18px;font-weight:700;white-space:nowrap}
+a{color:#c20e1b}</style></head><body><main><div class="c">
+<h1>خدمة العملاء</h1><p>للمساعدة في استخدام التطبيق أو الإبلاغ عن مشكلة، تواصل معنا عبر إحدى القنوات التالية.</p>
+<div id="list"></div>
+<h2>طلب حذف الحساب والبيانات</h2>
+<p>أرسل لنا عبر واتساب رسالة بعنوان "طلب حذف بيانات" مع اسم الحساب الظاهر في التطبيق أو رقم الهاتف المسجّل به، وسنحذف حسابك وبياناتك السحابية. داخل التطبيق يمكنك أيضًا حذف طلباتك في المنتدى ومسح السجل المحلي.</p>
+<p><a data-del href="https://engdny-delete.web.app/">صفحة حذف الحساب (تحقق ثم احذف بنفسك)</a></p><p><a id="del" class="b" href="#">إرسال طلب حذف عبر واتساب</a></p>
+<p><a href="https://engdny-app.web.app/privacy/">سياسة الخصوصية</a></p></div></main>
+<script src="config.js"></script>
+<script>
+(function(){var L=window.ENGDNY_SUPPORT||[],box=document.getElementById("list");function draw(){box.innerHTML="";
+function href(a){var v=String(a.value||"");switch(a.type){case"whatsapp":return"https://wa.me/"+v.replace(/\D/g,"");case"telegram":return"https://t.me/"+v.replace(/^@/,"");case"facebook":return/^http/.test(v)?v:"https://facebook.com/"+v;case"phone":return"tel:+"+v.replace(/\D/g,"");default:return v}}
+var lab={whatsapp:"واتساب",telegram:"تليجرام",facebook:"فيسبوك",phone:"اتصال",link:"فتح"};
+L.forEach(function(a){var d=document.createElement("div");d.className="ag";var t=document.createElement("div");var n=document.createElement("b");n.textContent=a.name||"";t.appendChild(n);
+var s=document.createElement("small");s.textContent=[a.org,a.hours].filter(Boolean).join(" · ");if(s.textContent)t.appendChild(s);
+var l=document.createElement("a");l.className="b";l.textContent=lab[a.type]||"تواصل";l.href=href(a);l.target="_blank";l.rel="noopener";d.appendChild(t);d.appendChild(l);box.appendChild(d)});
+var w=L.filter(function(a){return a.type==="whatsapp"})[0];
+document.getElementById("del").href=w?"https://wa.me/"+String(w.value).replace(/\D/g,"")+"?text="+encodeURIComponent("طلب حذف بيانات"):"#";}
+draw();document.addEventListener("engdny-settings",function(e){var c=e.detail&&e.detail.contacts;if(c&&c.length){L=c.map(function(x){return{name:x.name,org:x.role,type:x.type,value:x.value,hours:""}});draw()}});})();
+</script>
+<script src="/eg-settings.js"></script></body></html>

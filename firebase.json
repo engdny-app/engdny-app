@@ -64,6 +64,14 @@
         "firebase.json",
         "**/.*"
       ]
+    },
+    {
+      "target": "site",
+      "public": "site-engdny",
+      "ignore": [
+        "firebase.json",
+        "**/.*"
+      ]
     }
   ]
 }

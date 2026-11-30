@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#e8f0fa" />
+<title>انجدني للأطباء</title>
+<style>
+:root{--bg:#e8f0fa;--tx:#0b1626;--t2:#3e4f66;--card:#fff;--line:rgba(20,40,70,.12);--red:#e01b27;--ok:#0e8a5f;--sh:rgba(20,40,70,.14)}
+@media (prefers-color-scheme:dark){:root{--bg:#05070d;--tx:#f4f7fc;--t2:#aab6c9;--card:#121a2a;--line:rgba(255,255,255,.14);--sh:rgba(0,0,0,.5)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;font-size:16px;line-height:1.5;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body:before{content:"";position:fixed;left:-20%;top:-20%;width:140%;height:140%;z-index:-1;pointer-events:none;background:radial-gradient(40% 30% at 16% 12%,rgba(224,27,39,.18),transparent 70%),radial-gradient(36% 28% at 88% 26%,rgba(59,130,246,.18),transparent 70%),radial-gradient(42% 30% at 72% 90%,rgba(43,182,115,.15),transparent 70%)}
+.hide{display:none!important}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 14px}
+h1{font-size:22px;margin:6px 0 10px}h2{font-size:18px;margin:16px 0 8px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 8px 24px var(--sh);border:1px solid var(--line)}
+.t2{color:var(--t2);font-size:14px;margin:4px 0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:16px;border:0;background:linear-gradient(180deg,#e8323d,#b50f1a);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--line)}
+.btn.full{width:100%;margin-top:14px}
+.btn[disabled]{opacity:.55}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:rgba(224,27,39,.14);color:var(--red);font-size:12px;font-weight:700}
+.pill.ok{background:rgba(14,138,95,.16);color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sw{position:relative;width:58px;height:34px;flex:none}
+.sw input{opacity:0;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;margin:0}
+.sw i{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:20px;background:#9aa7ba;transition:.25s}
+.sw i:after{content:"";position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.25s}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i:after{right:28px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px var(--sh)}
+nav button{flex:1;min-height:56px;border:0;border-radius:16px;background:none;color:var(--t2);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--red);background:rgba(224,27,39,.1)}
+nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:0;background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid rgba(120,140,170,.28);box-shadow:0 -6px 22px var(--sh)}
+nav button{min-width:0;min-height:52px;padding:2px 1px;font-size:clamp(10px,2.9vw,11.5px);gap:3px;white-space:nowrap}
+nav button.on{background:rgba(224,27,39,.10)}
+@media (max-width:340px){nav button{font-size:10px}nav button svg{width:21px;height:21px}}
+@media (max-height:430px) and (orientation:landscape){nav button{flex-direction:row;min-height:38px;gap:6px}}
+
+.msgs{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:40vh;overflow:auto}
+.m{padding:8px 12px;border-radius:14px;background:var(--bg);font-size:14px}.m.d{background:rgba(14,138,95,.14)}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:50;background:#111c;color:#fff;padding:12px 16px;border-radius:14px;text-align:center}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:20px}
+.logo{width:96px;height:96px;display:block;margin:30px auto 10px}
+</style>
+</head>
+<body>
+<main>
+<section id="login" class="hide" style="text-align:center;padding-top:14vh">
+  <img class="logo" src="logo.png" alt="" />
+  <h1>انجدني للأطباء</h1>
+  <p class="t2">سجّل كطبيب، وبعد أن تعتمد الإدارة ترخيصك تستقبل طلبات المساعدة وتردّ عليها، ويظهر اسمك للناس القريبين منك.</p>
+  <button class="btn full" id="gl">تسجيل الدخول بجوجل</button>
+  <div class="err" id="lerr"></div>
+</section>
+
+<section id="reg" class="hide">
+  <h1>بيانات الطبيب</h1>
+  <p class="t2" id="regnote">أدخل بياناتك الحقيقية. تراجع الإدارة رقم الترخيص قبل الاعتماد، ولن يظهر اسمك لأحد قبل ذلك.</p>
+  <div class="card">
+    <label>الاسم الكامل</label><input id="r_n" maxlength="60" autocomplete="name" />
+    <label>التخصص</label>
+    <select id="r_s"><option>طب عام</option><option>طوارئ وإسعاف</option><option>باطنة</option><option>أطفال</option><option>نساء وتوليد</option><option>جراحة</option><option>عظام</option><option>قلب</option><option>أعصاب</option><option>عيون</option><option>أنف وأذن</option><option>جلدية</option><option>أسنان</option><option>نفسية</option><option>أخرى</option></select>
+    <label>رقم الترخيص (نقابة الأطباء)</label><input id="r_l" maxlength="40" dir="ltr" />
+    <label>رقم الهاتف</label><input id="r_p" maxlength="20" inputmode="tel" dir="ltr" placeholder="+20..." />
+    <label>المدينة / المحافظة</label><input id="r_c" maxlength="40" />
+    <label>نبذة قصيرة (اختياري)</label><textarea id="r_b" maxlength="200"></textarea>
+    <div class="chk"><input type="checkbox" id="r_sp" checked /><span>اسمح بعرض رقمي للمستخدمين للاتصال بي</span></div>
+    <button class="btn full" id="r_go">إرسال للمراجعة</button>
+    <div class="err" id="r_err"></div>
+  </div>
+</section>
+
+<section id="wait" class="hide">
+  <h1 id="w_t">طلبك قيد المراجعة</h1>
+  <div class="card"><p id="w_p" class="t2">ستراجع الإدارة بياناتك ورقم الترخيص. افتح التطبيق لاحقًا، وعند الاعتماد تظهر لك طلبات المساعدة.</p>
+  <button class="btn sec full" id="w_re">تحديث الحالة</button>
+  <button class="btn sec full hide" id="w_ed">تعديل البيانات وإعادة الإرسال</button></div>
+</section>
+
+<section id="home" class="hide">
+  <div id="t-rq">
+    <div class="card"><div class="row"><div><b>أنا متاح الآن</b><div class="t2" id="av_note">يظهر اسمك للناس القريبين منك.</div></div><label class="sw"><input type="checkbox" id="av" /><i></i></label></div></div>
+    <h2>طلبات المساعدة المفتوحة</h2>
+    <div id="rql"></div>
+    <button class="btn sec full" id="rq_re">تحديث</button>
+  </div>
+  <div id="t-me" class="hide">
+    <h1>ملفي</h1>
+    <div class="card" id="me_c"></div>
+    <button class="btn sec full" id="me_ed">تعديل بياناتي</button>
+    <button class="btn sec full" id="so">تسجيل الخروج</button>
+  </div>
+</section>
+</main>
+<nav id="nav" class="hide">
+  <button data-t="rq" class="on"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>الطلبات</button>
+  <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>ملفي</button>
+</nav>
+<div class="toast hide" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>firebase.initializeApp({apiKey:"AIzaSyCkUS6UrGXvjTD6fmGn5NYKNlMX8JAc0u0",authDomain:"engdny-app.firebaseapp.com",projectId:"engdny-app",storageBucket:"engdny-app.firebasestorage.app",messagingSenderId:"319372396331",appId:"1:319372396331:web:3708e14784f2a1e8e1276e"});var auth=firebase.auth(),db=firebase.firestore();var $=function(s){return document.querySelector(s)};function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}var C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform());function toast(m){var t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(toast.i);toast.i=setTimeout(function(){t.classList.add("hide")},3200)}function show(id){["login","reg","wait","home"].forEach(function(k){$("#"+k).classList.toggle("hide",k!==id)});$("#nav").classList.toggle("hide",id!=="home")}var ME=null,DOC=null,LOC=null;function plug(n){return C.Plugins&&C.Plugins[n]||C.registerPlugin(n)}async function signIn(){try{if(NATIVE){var g=await plug("FirebaseAuthentication").signInWithGoogle({skipNativeAuth:true});var tok=g&&g.credential&&g.credential.idToken;if(!tok)throw{code:"auth/no-id-token"};await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok))}else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider)}catch(e){$("#lerr").textContent="\u062A\u0639\u0630\u0651\u0631 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644: "+(e.code||e.message||JSON.stringify(e))}}$("#gl").onclick=signIn;$("#so").onclick=async function(){try{if(NATIVE)await plug("FirebaseAuthentication").signOut()}catch(e){}auth.signOut()};auth.onAuthStateChanged(function(u){ME=u;if(!u){DOC=null;show("login");return}loadDoc()});async function loadDoc(){try{var d=await db.doc("engdny_doctors/"+ME.uid).get();DOC=d.exists?d.data():null}catch(e){toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644: "+(e.code||e.message));DOC=null}route()}function route(){if(!DOC){fillReg(null);show("reg");return}if(DOC.status==="approved"){show("home");paintMe();$("#av").checked=!!DOC.available;loadReq();return}$("#w_ed").classList.add("hide");if(DOC.status==="rejected"){$("#w_t").textContent="\u0644\u0645 \u064A\u062A\u0645 \u0627\u0639\u062A\u0645\u0627\u062F \u0627\u0644\u0637\u0644\u0628";$("#w_p").textContent="\u0631\u0627\u062C\u0639\u062A \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0648\u0644\u0645 \u062A\u0639\u062A\u0645\u062F\u0647\u0627. \u064A\u0645\u0643\u0646\u0643 \u062A\u0635\u062D\u064A\u062D \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0625\u0631\u0633\u0627\u0644.";$("#w_ed").classList.remove("hide")}else{$("#w_t").textContent="\u0637\u0644\u0628\u0643 \u0642\u064A\u062F \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629";$("#w_p").textContent="\u0633\u062A\u0631\u0627\u062C\u0639 \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0648\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u062E\u064A\u0635. \u0627\u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u0627\u062D\u0642\u064B\u0627\u060C \u0648\u0639\u0646\u062F \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F \u062A\u0638\u0647\u0631 \u0644\u0643 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0645\u0633\u0627\u0639\u062F\u0629."}show("wait")}$("#w_re").onclick=loadDoc;$("#w_ed").onclick=function(){fillReg(DOC);show("reg")};function fillReg(d){$("#r_n").value=d&&d.name||ME&&ME.displayName||"";$("#r_s").value=d&&d.specialty||"\u0637\u0628 \u0639\u0627\u0645";$("#r_l").value=d&&d.license||"";$("#r_p").value=d&&d.phone||"";$("#r_c").value=d&&d.city||"";$("#r_b").value=d&&d.bio||"";$("#r_sp").checked=d?!!d.showPhone:true;$("#r_err").textContent="";window.__editing=d}$("#r_go").onclick=async function(){var n=$("#r_n").value.trim(),l=$("#r_l").value.trim(),p=$("#r_p").value.trim();if(n.length<3||l.length<3||p.length<6){$("#r_err").textContent="\u0627\u0643\u062A\u0628 \u0627\u0644\u0627\u0633\u0645 \u0648\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u062E\u064A\u0635 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641.";return}var data={name:n,specialty:$("#r_s").value,phone:p,city:$("#r_c").value.trim(),bio:$("#r_b").value.trim(),showPhone:$("#r_sp").checked,t:Date.now()};this.disabled=true;try{var ed=window.__editing;if(ed&&ed.status==="approved"){await db.doc("engdny_doctors/"+ME.uid).update(data);toast("\u062A\u0645 \u0627\u0644\u062D\u0641\u0638")}else{if(ed)await db.doc("engdny_doctors/"+ME.uid).delete();data.license=l;data.status="pending";data.available=false;data.email=ME.email||"";await db.doc("engdny_doctors/"+ME.uid).set(data);toast("\u062A\u0645 \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629")}await loadDoc()}catch(e){$("#r_err").textContent="\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638: "+(e.code||e.message)}this.disabled=false};function paintMe(){var d=DOC;$("#me_c").innerHTML='<div class="row"><b>\u062F. '+esc(d.name)+'</b><span class="pill ok">\u0645\u0639\u062A\u0645\u062F</span></div><div class="t2">'+esc(d.specialty)+(d.city?" \xB7 "+esc(d.city):"")+'</div><div class="t2" dir="ltr" style="text-align:right">'+esc(d.phone)+'</div><div class="t2">\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u062E\u064A\u0635: <span dir="ltr">'+esc(d.license)+'</span></div><div class="t2">'+(d.showPhone?"\u0631\u0642\u0645\u0643 \u0638\u0627\u0647\u0631 \u0644\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u064A\u0646":"\u0631\u0642\u0645\u0643 \u0645\u062E\u0641\u064A \u0639\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u064A\u0646")+"</div>"}$("#me_ed").onclick=function(){fillReg(DOC);window.__editing=DOC;show("reg")};document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});$("#t-rq").classList.toggle("hide",b.dataset.t!=="rq");$("#t-me").classList.toggle("hide",b.dataset.t!=="me")}});async function getPos(){try{if(NATIVE){var G=plug("Geolocation");var pm=await G.checkPermissions();if(pm.location!=="granted"&&pm.coarseLocation!=="granted")pm=await G.requestPermissions();var p=await G.getCurrentPosition({enableHighAccuracy:false,timeout:15e3});return{lat:p.coords.latitude,lng:p.coords.longitude}}return await new Promise(function(res){navigator.geolocation?navigator.geolocation.getCurrentPosition(function(p2){res({lat:p2.coords.latitude,lng:p2.coords.longitude})},function(){res(null)},{timeout:15e3}):res(null)})}catch(e){return null}}$("#av").onchange=async function(){var on=this.checked,box=this;box.disabled=true;try{var upd={available:on,t:Date.now()};if(on){var p=await getPos();if(!p){box.checked=false;toast("\u0644\u0627 \u064A\u0645\u0643\u0646 \u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062A\u0648\u0641\u0631 \u062F\u0648\u0646 \u0627\u0644\u0645\u0648\u0642\u0639. \u0641\u0639\u0651\u0644 \u0625\u0630\u0646 \u0627\u0644\u0645\u0648\u0642\u0639.");box.disabled=false;return}LOC=p;upd.lat=Math.round(p.lat*100)/100;upd.lng=Math.round(p.lng*100)/100}await db.doc("engdny_doctors/"+ME.uid).update(upd);DOC.available=on;$("#av_note").textContent=on?"\u0627\u0633\u0645\u0643 \u0638\u0627\u0647\u0631 \u0627\u0644\u0622\u0646 \u0644\u0644\u0646\u0627\u0633 \u0627\u0644\u0642\u0631\u064A\u0628\u064A\u0646 (\u0645\u0648\u0642\u0639 \u062A\u0642\u0631\u064A\u0628\u064A \u062D\u0648\u0627\u0644\u064A 1 \u0643\u0645).":"\u0623\u0646\u062A \u063A\u064A\u0631 \u0638\u0627\u0647\u0631 \u0644\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u064A\u0646.";loadReq()}catch(e){box.checked=!on;toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u062F\u064A\u062B: "+(e.code||e.message))}box.disabled=false};function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}var REQS={};async function loadReq(){var L=$("#rql");L.innerHTML='<p class="t2">\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026</p>';try{var q=await db.collection("engdny_help").where("status","in",["open","claimed"]).limit(60).get();var a=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(p,r){return(r.t||0)-(p.t||0)});REQS={};a.forEach(function(x){REQS[x.id]=x});if(!a.length){L.innerHTML='<div class="card"><b>\u0644\u0627 \u062A\u0648\u062C\u062F \u0637\u0644\u0628\u0627\u062A \u0645\u0641\u062A\u0648\u062D\u0629 \u0627\u0644\u0622\u0646</b><p class="t2">\u062D\u062F\u0651\u062B \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u0639\u062F \u0642\u0644\u064A\u0644.</p></div>';return}L.innerHTML=a.map(function(x){var d=LOC&&typeof x.lat==="number"?km(LOC.lat,LOC.lng,x.lat,x.lng):null,mine=x.status==="claimed"&&x.claimerUid===ME.uid;return'<div class="card" data-id="'+esc(x.id)+'"><div class="row"><b>'+esc(x.name||"\u0645\u0633\u062A\u062E\u062F\u0645")+'</b><span class="pill'+(x.status==="claimed"?" ok":"")+'">'+(x.status==="claimed"?mine?"\u0627\u0633\u062A\u0644\u0645\u062A\u064E\u0647 \u0623\u0646\u062A":"\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645\u0647":"\u0645\u0641\u062A\u0648\u062D")+'</span></div><div class="t2">'+esc(x.kind||"")+(d!=null?" \xB7 "+(d<1?Math.round(d*1e3)+" \u0645":d.toFixed(1)+" \u0643\u0645"):"")+" \xB7 "+(x.t?new Date(x.t).toLocaleString("ar-EG"):"")+'</div><p style="margin:8px 0">'+esc(x.text)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="re">\u0627\u0644\u0631\u062F\u0648\u062F \u0648\u0627\u0644\u0631\u062F \u0643\u0637\u0628\u064A\u0628</button>'+(x.status==="open"?'<button class="btn" data-a="cl">\u0623\u0633\u062A\u0644\u0645 \u0627\u0644\u0637\u0644\u0628</button>':"")+(mine?'<button class="btn" data-a="pv">\u0627\u0644\u0645\u0648\u0642\u0639 \u0648\u0627\u0644\u0647\u0627\u062A\u0641</button>':"")+'</div><div class="thread"></div></div>'}).join("")}catch(e){L.innerHTML='<p class="t2">\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644: '+esc(e.code||e.message)+"</p>"}}$("#rq_re").onclick=loadReq;document.addEventListener("click",async function(e){var b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;var card=b.closest(".card"),id=card.dataset.id,th=card.querySelector(".thread"),a=b.dataset.a;try{if(a==="cl"){await db.doc("engdny_help/"+id).update({status:"claimed",claimerUid:ME.uid,claimerName:"\u062F. "+DOC.name,claimedAt:Date.now()});toast("\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628");loadReq()}else if(a==="pv"){var s=await db.collection("engdny_help/"+id+"/priv").get();var h="";s.forEach(function(d){var x=d.data();h+='<div class="card" style="margin:8px 0 0">'+(x.phone?'<a class="btn" href="tel:'+esc(x.phone)+'">\u0627\u062A\u0635\u0627\u0644 '+esc(x.phone)+"</a> ":"")+'<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.lat+","+x.lng+'">\u0627\u0644\u0645\u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629</a></div>'});th.innerHTML=h||'<p class="t2">\u0644\u0627 \u062A\u0648\u062C\u062F \u0628\u064A\u0627\u0646\u0627\u062A.</p>'}else if(a==="re"){await thread(id,th)}else if(a==="sd"){var inp=th.querySelector("input"),txt=inp.value.trim();if(!txt)return;await db.collection("engdny_help/"+id+"/comments").add({uid:ME.uid,name:"\u062F. "+DOC.name,text:txt.slice(0,300),t:Date.now(),doctor:true});inp.value="";await thread(id,th)}}catch(er){toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u0646\u0641\u064A\u0630: "+(er.code||er.message))}});async function thread(id,th){var q=await db.collection("engdny_help/"+id+"/comments").orderBy("t").limit(60).get(),h='<div class="msgs">';q.forEach(function(d){var x=d.data();h+='<div class="m'+(x.doctor?" d":"")+'"><b>'+esc(x.name)+(x.doctor?" (\u0637\u0628\u064A\u0628)":"")+":</b> "+esc(x.text)+"</div>"});h+='</div><div style="display:flex;gap:8px"><input maxlength="300" placeholder="\u0627\u0643\u062A\u0628 \u0631\u062F\u0643 \u0627\u0644\u0637\u0628\u064A \u0627\u0644\u0645\u062E\u062A\u0635\u0631" /><button class="btn" data-a="sd">\u0625\u0631\u0633\u0627\u0644</button></div><p class="t2" style="font-size:12px">\u0644\u0627 \u062A\u0639\u0637\u0650 \u062A\u0634\u062E\u064A\u0635\u064B\u0627 \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0639\u0646 \u0628\u064F\u0639\u062F. \u0641\u064A \u0627\u0644\u062E\u0637\u0631 \u0648\u062C\u0651\u0647 \u0644\u0644\u0625\u0633\u0639\u0627\u0641 123.</p>';th.innerHTML=h}
+</script>
+</body>
+</html>
