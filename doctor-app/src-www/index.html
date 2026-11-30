@@ -50,6 +50,11 @@ nav button.on{background:rgba(224,27,39,.10)}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:50;background:#111c;color:#fff;padding:12px 16px;border-radius:14px;text-align:center}
 .err{color:var(--red);font-size:14px;margin-top:10px;min-height:20px}
 .logo{width:96px;height:96px;display:block;margin:30px auto 10px}
+.vseal{width:22px;height:22px;display:inline-block;vertical-align:-4px;flex:none}
+.vseal3{color:#c9930a}.vseal2{color:#1668c1}
+.vnote{font-size:13px;color:var(--t2);margin:6px 0 0}
+.vhead{display:flex;gap:8px;align-items:center;font-weight:700}
+.vsum{font-size:13px;color:var(--t2);margin-top:6px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -96,6 +101,23 @@ nav button.on{background:rgba(224,27,39,.10)}
   <div id="t-me" class="hide">
     <h1>ملفي</h1>
     <div class="card" id="me_c"></div>
+    <div class="card" id="vc">
+      <div class="row"><span class="vhead" id="vh">توثيق الطبيب</span><span class="pill" id="vpill">غير موثّق</span></div>
+      <div class="t2" id="vt">ارفع صورة كارنيه النقابة وصورة البطاقة الشخصية. بعد ما تراجعها الإدارة تظهر علامة الطبيب الموثّق في تطبيق انجدني.</div>
+      <div class="vsum hide" id="vsum"></div>
+      <div id="vf">
+        <label>التخصص</label><input id="v_spec" maxlength="60" placeholder="مثال: باطنة" />
+        <label>عنوان العيادة</label><input id="v_clinic" maxlength="80" placeholder="اسم العيادة والعنوان" />
+        <label>تليفون العيادة</label><input id="v_phone" maxlength="20" dir="ltr" inputmode="tel" placeholder="+20..." />
+        <label class="btn sec full" style="margin-top:12px">صورة كارنيه النقابة<input id="v_card" type="file" accept="image/*" style="display:none" /></label>
+        <div class="vnote" id="v_card_n">لم تُرفع بعد</div>
+        <label class="btn sec full" style="margin-top:10px">صورة البطاقة الشخصية<input id="v_id" type="file" accept="image/*" style="display:none" /></label>
+        <div class="vnote" id="v_id_n">لم تُرفع بعد</div>
+        <button class="btn full" id="v_send">إرسال للتوثيق</button>
+        <div class="err" id="v_err"></div>
+      </div>
+      <button class="btn sec full hide" id="v_edit">تحديث بيانات التوثيق</button>
+    </div>
     <button class="btn sec full" id="me_ed">تعديل بياناتي</button>
     <button class="btn sec full" id="so">تسجيل الخروج</button>
   </div>
@@ -131,11 +153,78 @@ $("#so").onclick=async function(){try{if(NATIVE)await plug("FirebaseAuthenticati
 auth.onAuthStateChanged(function(u){ME=u;if(!u){DOC=null;show("login");return}loadDoc()});
 async function loadDoc(){
   try{var d=await db.doc("engdny_doctors/"+ME.uid).get();DOC=d.exists?d.data():null}catch(e){toast("تعذّر التحميل: "+(e.code||e.message));DOC=null}
+  try{var u=await db.doc("engdny_users/"+ME.uid).get();VU=u.exists?u.data():null}catch(e){VU=null}
   route();
 }
+var VU=null,VCK="",VID="";
+var SEAL_PATH="M12 1.6l2.2 1.9 2.9-.4 1.1 2.7 2.7 1.1-.4 2.9 1.9 2.2-1.9 2.2.4 2.9-2.7 1.1-1.1 2.7-2.9-.4-2.2 1.9-2.2-1.9-2.9.4-1.1-2.7-2.7-1.1.4-2.9L1.6 12l1.9-2.2-.4-2.9 2.7-1.1L6.9 3l2.9.4z";
+var SEAL3='<svg class="vseal vseal3" viewBox="0 0 24 24" role="img" aria-label="طبيب موثّق"><path fill="currentColor" d="'+SEAL_PATH+'"/><path d="M12 6.4v11M6.5 11.9h11" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>';
+function vCompress(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var max=1100,w=im.width,h=im.height;if(w>max||h>max){var k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}var cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);cb(cv.toDataURL("image/jpeg",0.7))};im.src=r.result};r.readAsDataURL(file)}
+function vPaint(){
+  var st=(VU&&VU.docStatus)||"";
+  var pill=$("#vpill"),t=$("#vt"),f=$("#vf"),ed=$("#v_edit"),sum=$("#vsum"),h=$("#vh");
+  if(!f)return;
+  f.classList.add("hide");ed.classList.add("hide");sum.classList.add("hide");
+  if(st==="approved"){
+    pill.textContent="موثّق";pill.className="pill ok";
+    h.innerHTML=SEAL3+" طبيب موثّق";
+    t.textContent="تم اعتماد توثيقك. العلامة الذهبية ظاهرة جنب اسمك في تطبيق انجدني.";
+    var s=[];if(VU.docSpec)s.push("التخصص: "+esc(VU.docSpec));if(VU.docClinic)s.push("العيادة: "+esc(VU.docClinic));if(VU.docPhone)s.push("تليفون العيادة: <span dir=\"ltr\">"+esc(VU.docPhone)+"</span>");
+    if(VU.docAt)s.push("تاريخ الاعتماد: "+new Date(VU.docApprovedAt||VU.docAt).toLocaleDateString("ar-EG"));
+    sum.innerHTML=s.join("<br>");sum.classList.remove("hide");
+    ed.classList.remove("hide");
+  } else if(st==="pending"){
+    pill.textContent="قيد المراجعة";pill.className="pill";
+    h.innerHTML="توثيق الطبيب";
+    t.textContent="طلب التوثيق وصل للإدارة وهي بتراجعه"+(VU.docAt?" ("+new Date(VU.docAt).toLocaleDateString("ar-EG")+")":"")+". هتلاقي العلامة هنا أول ما يتم الاعتماد.";
+    ed.classList.remove("hide");
+  } else if(st==="rejected"){
+    pill.textContent="مرفوض";pill.className="pill";
+    h.innerHTML="توثيق الطبيب";
+    t.innerHTML="الإدارة رفضت الطلب"+(VU.docReject?": "+esc(VU.docReject):"")+". راجع البيانات وارفع صور أوضح وجرّب تاني.";
+    f.classList.remove("hide");vFill();
+  } else {
+    pill.textContent="غير موثّق";pill.className="pill";
+    h.innerHTML="توثيق الطبيب";
+    t.textContent="ارفع صورة كارنيه النقابة وصورة البطاقة الشخصية. بعد ما تراجعها الإدارة تظهر علامة الطبيب الموثّق في تطبيق انجدني.";
+    f.classList.remove("hide");vFill();
+  }
+}
+function vFill(){
+  if(!$("#v_spec"))return;
+  $("#v_spec").value=(VU&&VU.docSpec)||(DOC&&DOC.specialty)||"";
+  $("#v_clinic").value=(VU&&VU.docClinic)||"";
+  $("#v_phone").value=(VU&&VU.docPhone)||(DOC&&DOC.phone)||"";
+  $("#v_card_n").textContent=VCK?"تم اختيار الصورة ("+Math.round(VCK.length/1024)+" كيلوبايت)":((VU&&VU.docCard)?"صورة محفوظة من طلب سابق، ارفع صورة جديدة لو محتاج تغييرها":"لم تُرفع بعد");
+  $("#v_id_n").textContent=VID?"تم اختيار الصورة ("+Math.round(VID.length/1024)+" كيلوبايت)":((VU&&VU.docId)?"صورة محفوظة من طلب سابق، ارفع صورة جديدة لو محتاج تغييرها":"لم تُرفع بعد");
+  $("#v_err").textContent="";
+}
+(function vBind(){
+  var c=$("#v_card"),i=$("#v_id");
+  if(c)c.onchange=function(e){var fl=e.target.files&&e.target.files[0];if(!fl)return;vCompress(fl,function(d){VCK=d;$("#v_card_n").textContent="تم اختيار الصورة ("+Math.round(d.length/1024)+" كيلوبايت)"})};
+  if(i)i.onchange=function(e){var fl=e.target.files&&e.target.files[0];if(!fl)return;vCompress(fl,function(d){VID=d;$("#v_id_n").textContent="تم اختيار الصورة ("+Math.round(d.length/1024)+" كيلوبايت)"})};
+  var ed=$("#v_edit");if(ed)ed.onclick=function(){VCK="";VID="";$("#vf").classList.remove("hide");vFill()};
+  var sb=$("#v_send");
+  if(sb)sb.onclick=async function(){
+    var sp=($("#v_spec").value||"").trim(),cl=($("#v_clinic").value||"").trim(),ph=($("#v_phone").value||"").replace(/[^\d+]/g,"");
+    if(sp.length<3){$("#v_err").textContent="اكتب التخصص";return}
+    if(cl.length<4){$("#v_err").textContent="اكتب عنوان العيادة";return}
+    if(ph.length<7){$("#v_err").textContent="اكتب تليفون العيادة";return}
+    var card=VCK||(VU&&VU.docCard)||"",idp=VID||(VU&&VU.docId)||"";
+    if(!card){$("#v_err").textContent="ارفع صورة كارنيه النقابة";return}
+    if(!idp){$("#v_err").textContent="ارفع صورة البطاقة الشخصية";return}
+    sb.disabled=true;
+    try{
+      await db.doc("engdny_users/"+ME.uid).set({docSpec:sp,docClinic:cl,docPhone:ph,docCard:card,docId:idp,docStatus:"pending",docAt:Date.now(),docReject:""},{merge:true});
+      VU=Object.assign({},VU||{},{docSpec:sp,docClinic:cl,docPhone:ph,docCard:card,docId:idp,docStatus:"pending",docAt:Date.now(),docReject:""});
+      VCK="";VID="";vPaint();toast("تم الإرسال، هنراجعه ونبلغك");
+    }catch(e){$("#v_err").textContent="تعذّر الإرسال: "+(e.code||e.message)}
+    sb.disabled=false;
+  };
+})();
 function route(){
   if(!DOC){fillReg(null);show("reg");return}
-  if(DOC.status==="approved"){show("home");paintMe();$("#av").checked=!!DOC.available;loadReq();return}
+  if(DOC.status==="approved"){show("home");paintMe();vPaint();$("#av").checked=!!DOC.available;loadReq();return}
   $("#w_ed").classList.add("hide");
   if(DOC.status==="rejected"){$("#w_t").textContent="لم يتم اعتماد الطلب";$("#w_p").textContent="راجعت الإدارة بياناتك ولم تعتمدها. يمكنك تصحيح البيانات وإعادة الإرسال.";$("#w_ed").classList.remove("hide")}
   else{$("#w_t").textContent="طلبك قيد المراجعة";$("#w_p").textContent="ستراجع الإدارة بياناتك ورقم الترخيص. افتح التطبيق لاحقًا، وعند الاعتماد تظهر لك طلبات المساعدة."}
@@ -161,7 +250,7 @@ $("#r_go").onclick=async function(){
   }catch(e){$("#r_err").textContent="تعذّر الحفظ: "+(e.code||e.message)}
   this.disabled=false;
 };
-function paintMe(){var d=DOC;$("#me_c").innerHTML='<div class="row"><b>د. '+esc(d.name)+'</b><span class="pill ok">معتمد</span></div><div class="t2">'+esc(d.specialty)+(d.city?" · "+esc(d.city):"")+'</div><div class="t2" dir="ltr" style="text-align:right">'+esc(d.phone)+'</div><div class="t2">رقم الترخيص: <span dir="ltr">'+esc(d.license)+'</span></div><div class="t2">'+(d.showPhone?"رقمك ظاهر للمستخدمين":"رقمك مخفي عن المستخدمين")+'</div>'}
+function paintMe(){var d=DOC;var seal=(VU&&VU.docStatus==="approved")?SEAL3:"";$("#me_c").innerHTML='<div class="row"><b>د. '+esc(d.name)+" "+seal+'</b><span class="pill ok">معتمد</span></div><div class="t2">'+esc(d.specialty)+(d.city?" · "+esc(d.city):"")+'</div><div class="t2" dir="ltr" style="text-align:right">'+esc(d.phone)+'</div><div class="t2">رقم الترخيص: <span dir="ltr">'+esc(d.license)+'</span></div><div class="t2">'+(d.showPhone?"رقمك ظاهر للمستخدمين":"رقمك مخفي عن المستخدمين")+'</div>'}
 $("#me_ed").onclick=function(){fillReg(DOC);window.__editing=DOC;show("reg")};
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});$("#t-rq").classList.toggle("hide",b.dataset.t!=="rq");$("#t-me").classList.toggle("hide",b.dataset.t!=="me")}});
 async function getPos(){

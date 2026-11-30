@@ -49,5 +49,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="doctor-v1.0.0-${{ github.run_number }}"
+          TAG="doctor-v1.1.0-${{ github.run_number }}"
           gh release create "$TAG" out/engdny-doctor.apk out/engdny-doctor.apk.sha256 --title "ENGDNY Doctor $TAG" --notes "Signed release APK built by GitHub Actions." --latest=false
