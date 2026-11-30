@@ -122,6 +122,8 @@ a{color:var(--ac)}
     <button data-t="al"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>التنبيهات</span></button>
     <button data-t="us"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.4 3.5 5"/></svg><span>المستخدمون</span></button>
     <button data-t="dc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span>الأطباء</span></button>
+    <button data-t="ver"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M8.6 12.2l2.6 2.6 4.6-4.8"/></svg><span>التوثيق</span></button>
+    <button data-t="tk"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8 11h8M8 15h5"/></svg><span>التذاكر</span></button>
     <button data-t="fo"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span>المنتدى</span></button>
     <button data-t="rv"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg><span>التجارب</span></button>
     <button data-t="an"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 010 6"/></svg><span>الإعلانات</span></button>
@@ -147,6 +149,22 @@ a{color:var(--ac)}
     <section id="t-us" class="hide">
       <h2>المستخدمون</h2>
       <div class="g card tw" id="usl"></div>
+    </section>
+    <section id="t-ver" class="hide">
+      <h2>طلبات التوثيق</h2>
+      <p class="note">راجع صورة البطاقة أو كارنيه النقابة قبل الاعتماد. الصور تظهر هنا فقط، ولا تظهر لأي مستخدم آخر.</p>
+      <div class="g card tw" id="vl"></div>
+    </section>
+    <section id="t-tk" class="hide">
+      <h2>تذاكر الدعم</h2>
+      <p class="note">محادثة حية لكل تذكرة. أي رد تكتبه هنا يوصل للمستخدم على تليجرام فورًا.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+        <div class="g card" id="tkl" style="flex:1 1 260px;min-width:240px;max-height:62vh;overflow:auto"></div>
+        <div class="g card" id="tkb" style="flex:2 1 360px;min-width:280px">
+          <div id="tkm" style="max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><input id="tki" placeholder="اكتب الرد..." style="flex:1" /><button class="btn" id="tks">إرسال</button></div>
+        </div>
+      </div>
     </section>
     <section id="t-fo" class="hide">
       <h2>المنتدى: طلبات المساعدة</h2>
@@ -285,8 +303,10 @@ auth.onAuthStateChanged(async (u) => {
 });
 document.querySelectorAll("aside [data-t]").forEach((b) => (b.onclick = () => {
   document.querySelectorAll("aside [data-t]").forEach((x) => x.classList.toggle("on", x === b));
-  ["ov", "al", "us", "fo", "rv", "dr", "st", "sf", "an", "ct", "dc"].forEach((k) => $("#t-" + k).classList.toggle("hide", k !== b.dataset.t));
+  ["ov", "al", "us", "fo", "rv", "dr", "st", "sf", "an", "ct", "dc", "ver", "tk"].forEach((k) => $("#t-" + k).classList.toggle("hide", k !== b.dataset.t));
   if (b.dataset.t === "dc") loadDc();
+  if (b.dataset.t === "ver") loadVer();
+  if (b.dataset.t === "tk") loadTk();
   if (b.dataset.t === "al") setTimeout(() => { initMap(); M && M.invalidateSize(); fitMap(); }, 50);
 }));
 let SOS = [], USERS = [], M = null, ML = null;
@@ -496,6 +516,79 @@ document.addEventListener("click", async (e) => {
 });
 setInterval(() => { if (auth.currentUser) refreshAll(); }, 120000);
 </script>
-<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("aside button[data-t]");if(b)setTimeout(function(){try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(x){}},50)})</script>
+<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("aside button[data-t]");if(b)setTimeout(function(){try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(x){}},50)})
+const API = "https://engdny-bots.ahmedalotaibai45.workers.dev", AKEY = "52QUjw0XJfmR89XSzUuxqnxBvWGg";
+async function loadVer() {
+  const box = $("#vl");
+  if (!box) return;
+  box.innerHTML = '<p class="note">جارٍ التحميل…</p>';
+  try {
+    const [a, b] = await Promise.all([
+      db.collection("engdny_users").where("accStatus", "==", "pending").limit(60).get(),
+      db.collection("engdny_users").where("docStatus", "==", "pending").limit(60).get()
+    ]);
+    const rows = [];
+    a.docs.forEach((d) => { const x = d.data();
+      rows.push(`<tr><td><b>حساب</b><br><small>${esc(x.accName || "")}</small></td><td>${x.accPhoto ? `<img src="${x.accPhoto}" style="max-width:220px;border-radius:12px;cursor:zoom-in" data-zoom="1"/>` : "-"}</td><td>${fd(x.accAt)}</td><td><button class="btn s" data-va="1" data-id="${esc(d.id)}">اعتماد</button> <button class="btn d s" data-va="0" data-id="${esc(d.id)}">رفض</button></td></tr>`);
+    });
+    b.docs.forEach((d) => { const x = d.data();
+      rows.push(`<tr><td><b>دكتور</b><br><small>${esc(x.docSpec || "")} · ${esc(x.docClinic || "")}<br>${esc(x.docPhone || "")}</small></td><td>${x.docCard ? `<img src="${x.docCard}" style="max-width:160px;border-radius:12px;cursor:zoom-in;margin-left:4px" data-zoom="1"/>` : ""}${x.docId ? `<img src="${x.docId}" style="max-width:160px;border-radius:12px;cursor:zoom-in" data-zoom="1"/>` : ""}</td><td>${fd(x.docAt)}</td><td><button class="btn s" data-vd="1" data-id="${esc(d.id)}">اعتماد</button> <button class="btn d s" data-vd="0" data-id="${esc(d.id)}">رفض</button></td></tr>`);
+    });
+    box.innerHTML = rows.length ? "<table><tr><th>النوع</th><th>الصور</th><th>الوقت</th><th></th></tr>" + rows.join("") + "</table>" : '<p class="note">لا توجد طلبات توثيق جديدة.</p>';
+  } catch (e) { box.innerHTML = '<p class="note">تعذّر التحميل: ' + esc(e.code || e.message) + "</p>"; }
+}
+document.addEventListener("click", async (e) => {
+  const z = e.target.closest("[data-zoom]");
+  if (z) { window.open(z.src, "_blank"); return; }
+  const a = e.target.closest("[data-va]"), d = e.target.closest("[data-vd]");
+  if (!a && !d) return;
+  const el = a || d, id = el.dataset.id, ok = (a ? el.dataset.va : el.dataset.vd) === "1";
+  let reason = "";
+  if (!ok) { reason = prompt("سبب الرفض (يظهر للمستخدم):") || ""; if (!reason) return; }
+  try {
+    if (a) await db.doc("engdny_users/" + id).update(ok ? { accStatus: "approved", accApprovedAt: Date.now(), accReject: "" } : { accStatus: "rejected", accReject: reason });
+    else await db.doc("engdny_users/" + id).update(ok ? { docStatus: "approved", docApprovedAt: Date.now(), docReject: "" } : { docStatus: "rejected", docReject: reason });
+    toast(ok ? "تم الاعتماد" : "تم الرفض");
+    loadVer();
+  } catch (e) { toast("تعذّر: " + (e.code || e.message)); }
+});
+let TK = [], TKCUR = null;
+async function loadTk() {
+  const box = $("#tkl");
+  if (!box) return;
+  try {
+    const r = await fetch(API + "/tickets?k=" + AKEY);
+    TK = await r.json();
+    box.innerHTML = TK.length ? TK.map((t) => `<button class="btn ${TKCUR === t.id ? "" : "sec"}" style="width:100%;margin:4px 0;text-align:right;display:block" data-tk="${esc(t.id)}">#${esc(String(t.id).replace(/^t/, ""))} · ${esc(t.name || "")}<br><small>${fd(t.lastAt)} · ${esc(t.status || "")}</small></button>`).join("") : '<p class="note">لا توجد تذاكر بعد.</p>';
+  } catch (e) { box.innerHTML = '<p class="note">تعذّر تحميل التذاكر</p>'; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tk]");
+  if (b) { TKCUR = b.dataset.tk; loadTk(); openTk(); }
+});
+async function openTk() {
+  const box = $("#tkm");
+  if (!box || !TKCUR) return;
+  try {
+    const r = await fetch(API + "/tk?k=" + AKEY + "&t=" + encodeURIComponent(String(TKCUR).replace(/^t/, "")));
+    const list = await r.json();
+    box.innerHTML = list.length ? list.map((m) => `<div style="align-self:${m.from === "owner" ? "flex-start" : "flex-end"};background:${m.from === "owner" ? "rgba(22,104,193,.18)" : "rgba(224,27,39,.14)"};padding:8px 12px;border-radius:14px;max-width:80%"><div>${esc(m.text)}</div><small style="opacity:.7">${fd(m.at)}</small></div>`).join("") : '<p class="note">لا توجد رسائل.</p>';
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {}
+}
+const tks = $("#tks");
+if (tks) tks.onclick = async () => {
+  const inp = $("#tki"), text = (inp.value || "").trim();
+  if (!text || !TKCUR) return;
+  tks.disabled = true;
+  try {
+    const r = await fetch(API + "/send?k=" + AKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: String(TKCUR).replace(/^t/, ""), text }) });
+    const j = await r.json();
+    if (j.ok) { inp.value = ""; openTk(); loadTk(); } else toast("تعذّر الإرسال");
+  } catch (e) { toast("تعذّر الإرسال"); }
+  tks.disabled = false;
+};
+setInterval(() => { const p = $("#t-tk"); if (p && !p.classList.contains("hide")) openTk(); }, 5000);
+</script>
 </body>
 </html>

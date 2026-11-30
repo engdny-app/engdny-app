@@ -1,5 +1,5 @@
 /* ENGDNY native shell service worker: keeps map tiles for offline use. App files are bundled in the APK. */
-const CACHE = "engdny-n91", TILES = "engdny-tiles";
+const CACHE = "engdny-n92", TILES = "engdny-tiles";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE && x !== TILES && x !== "engdny-pack").map((x) => caches.delete(x)))).then(() => self.clients.claim()));
