@@ -1,0 +1,21 @@
+{
+  "projects": {
+    "default": "engdny-app"
+  },
+  "targets": {
+    "engdny-app": {
+      "hosting": {
+        "app": [
+          "engdny-app"
+        ],
+        "packs": [
+          "terbox-packs"
+        ],
+        "admin": [
+          "engdny-admin"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
