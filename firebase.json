@@ -72,6 +72,15 @@
         "firebase.json",
         "**/.*"
       ]
+    },
+    {
+      "site": "engdnyiphone",
+      "public": "ios-www",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ]
     }
   ]
 }
