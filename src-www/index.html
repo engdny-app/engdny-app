@@ -3937,20 +3937,42 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         };
       }
       $$('[data-go="fam"]').forEach((b) => (b.onclick = fam));
+      /* خروج كامل: ينهي جلسة فايربيس، يمسح توكن الإشعارات، ويمسح بيانات الحساب من الجهاز */
+      async function signOutAll() {
+        toast("جارٍ تسجيل الخروج…");
+        try { if (window.__native && window.__nat) await window.__nat.P("FirebaseAuthentication").signOut(); } catch (e) {}
+        try {
+          if (fbDb && fbUser) {
+            const tk = ld("ptok", null);
+            if (tk) await fbUserDoc().collection("tokens").doc(String(tk).slice(-30)).delete().catch(() => {});
+          }
+        } catch (e) {}
+        try { if (fbAuth) await fbAuth.signOut(); } catch (e) {}
+        try { if (fbDb && fbDb.clearIndexedDbPersistence) await fbDb.clearIndexedDbPersistence(); } catch (e) {}
+        try {
+          const keep = { eg_theme: 1, eg_profSkip: 1, eg_annseen: 1, eg_devid: 1 };
+          Object.keys(localStorage).forEach((k) => { if (!keep[k]) localStorage.removeItem(k); });
+          sessionStorage.clear();
+        } catch (e) {}
+        try {
+          if (window.caches && caches.keys) {
+            const ks = await caches.keys();
+            await Promise.all(ks.map((k) => caches.delete(k)));
+          }
+        } catch (e) {}
+        try { indexedDB.deleteDatabase("firebaseLocalStorageDb"); } catch (e) {}
+        S.user = null;
+        S.guest = false;
+        try { location.replace(location.pathname); } catch (e) { location.reload(); }
+      }
       function paintAcc() {
         $("#acc").innerHTML = S.user
           ? `<div style="flex:1"><b>مسجّل الدخول</b><div class="t2 s" dir="ltr" style="text-align:start">${esc(S.user)}</div></div><button class="btn" id="prE">بياناتي</button><button class="btn" id="lo">خروج</button>`
           : `<div style="flex:1"><b>أنت تستخدم التطبيق كضيف</b><div class="t2 s">الطوارئ متاحة دائمًا. سجّل الدخول لفتح باقي الميزات.</div></div><button class="btn" id="prE">بياناتي</button><button class="btn r" id="li">دخول</button>`;
         if ($("#prE")) $("#prE").onclick = () => showProfile();
         $("#lo,#li").onclick = () => {
-          if (S.user) {
-            S.user = null;
-            S.guest = false;
-            ss();
-            lockUI();
-            paintAcc();
-            toast("تم تسجيل الخروج");
-          } else needLogin();
+          if (S.user) signOutAll();
+          else needLogin();
         };
         $("#gated").innerHTML = [
           ["العائلة", "fam"],
