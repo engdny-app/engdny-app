@@ -54,7 +54,9 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab out/engdny.aab
           sha256sum out/engdny.aab | tee out/engdny.aab.sha256
       - name: Refresh the other download from the live site
-        run: curl -fsSL https://engdny.web.app/files/engdny-doctor.dat -o site-engdny/files/engdny-doctor.dat || echo 'live fetch failed, keeping repo copy'
+        run: |
+          mkdir -p site-engdny/files
+          curl -fsSL https://engdny.web.app/files/engdny-doctor.dat -o site-engdny/files/engdny-doctor.dat || echo 'live fetch failed, keeping repo copy'
       - name: Copy APK to site download file
         run: cp out/engdny.apk site-engdny/files/engdny-app.dat
       - name: Deploy download file to engdny.web.app
