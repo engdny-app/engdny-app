@@ -4211,8 +4211,8 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
       paintNst();
       /* فتح قسم محدد عبر ?go= (اختصارات التطبيق المثبّت) */
       const _q = new URLSearchParams(location.search);
-      const _go = window.__GO || _q.get("go");
-      if (_go && document.getElementById("v-" + _go)) go(_go);
+      const _goSec = window.__GO || _q.get("go");
+      if (_goSec && document.getElementById("v-" + _goSec)) go(_goSec);
       /* تسجيل عامل الخدمة مبكرًا: للتخزين دون اتصال ولإشعارات الخلفية،
          وتفعيل الإشعارات تلقائيًا إن كانت مسموحة من قبل */
       if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
