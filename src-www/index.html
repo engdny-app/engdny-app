@@ -1697,6 +1697,7 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           حفظ ومتابعة
         </button>
         <button class="btn" id="prl" style="width: 100%; margin-top: 10px">لاحقًا</button>
+        <button class="btn" id="prDel" style="width:100%;margin-top:18px;background:none;border:1px solid rgba(255,59,71,.45);color:var(--red);font-size:14px">حذف حسابي وبياناتي</button>
       </div>
     </div>
     <div class="sheet" id="pm">
@@ -3892,6 +3893,26 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         showSheet("pr");
         vEnsure();
       }
+      $("#prDel").onclick = () => {
+        const ok = confirm(
+          "حذف الحساب نهائي ولا يمكن التراجع عنه:\n\n• حسابك وملفك السحابي (جهات الاتصال، البطاقة الطبية)\n• سجل الاستغاثات والرحلات والأجهزة ورموز الإشعارات\n• طلباتك وتعليقاتك في المنتدى\n\nهنتحقق من ملكيتك للحساب قبل الحذف. تكمل؟",
+        );
+        if (!ok) return;
+        const url = "https://engdny-delete.web.app/";
+        try {
+          if (window.__native && window.__nat) {
+            window.__nat.P("Browser").open({ url });
+            return;
+          }
+          if (window.Capacitor) {
+            location.href = url;
+            return;
+          }
+          window.open(url, "_blank");
+        } catch (e) {
+          location.href = url;
+        }
+      };
       $("#prs").onclick = () => {
         const name = $("#prn").value.trim(),
           age = $("#pra").value.replace(/\D/g, ""),
