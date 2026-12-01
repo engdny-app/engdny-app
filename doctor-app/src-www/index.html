@@ -22,10 +22,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#e8f0fa" />
+<script>(function(){try{var t=localStorage.eg_theme;if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <title>انجدني للأطباء</title>
 <style>
 :root{--bg:#e8f0fa;--tx:#0b1626;--t2:#3e4f66;--card:#fff;--line:rgba(20,40,70,.12);--red:#e01b27;--ok:#0e8a5f;--sh:rgba(20,40,70,.14)}
-@media (prefers-color-scheme:dark){:root{--bg:#05070d;--tx:#f4f7fc;--t2:#aab6c9;--card:#121a2a;--line:rgba(255,255,255,.14);--sh:rgba(0,0,0,.5)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070d;--tx:#f4f7fc;--t2:#aab6c9;--card:#121a2a;--line:rgba(255,255,255,.14);--sh:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#05070d;--tx:#f4f7fc;--t2:#aab6c9;--card:#121a2a;--line:rgba(255,255,255,.14);--sh:rgba(0,0,0,.5)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;font-size:16px;line-height:1.5;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -111,6 +113,15 @@ nav button.on{background:rgba(224,27,39,.10)}
 <section id="home" class="hide">
   <div id="t-rq">
     <div class="card"><div class="row"><div><b>أنا متاح الآن</b><div class="t2" id="av_note">يظهر اسمك للناس القريبين منك.</div></div><label class="sw"><input type="checkbox" id="av" /><i></i></label></div></div>
+    <div class="card" style="padding:12px">
+      <input id="rq_q" placeholder="ابحث بالاسم أو نوع الحالة أو نص الطلب" />
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sec" data-rf="all">الكل</button>
+        <button class="btn sec" data-rf="open">مفتوح</button>
+        <button class="btn sec" data-rf="mine">استلمته أنت</button>
+      </div>
+      <div class="t2" id="rq_n"></div>
+    </div>
     <h2>طلبات المساعدة المفتوحة</h2>
     <div id="rql"></div>
     <button class="btn sec full" id="rq_re">تحديث</button>
@@ -134,6 +145,15 @@ nav button.on{background:rgba(224,27,39,.10)}
         <div class="err" id="v_err"></div>
       </div>
       <button class="btn sec full hide" id="v_edit">تحديث بيانات التوثيق</button>
+    </div>
+    <div class="card">
+      <b>المظهر</b>
+      <div class="t2">اختر الوضع الليلي أو النهاري، أو اتركه يتبع إعداد الجهاز.</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sec" data-thm="auto">تلقائي</button>
+        <button class="btn sec" data-thm="light">نهاري</button>
+        <button class="btn sec" data-thm="dark">ليلي</button>
+      </div>
     </div>
     <button class="btn sec full" id="me_ed">تعديل بياناتي</button>
     <button class="btn sec full" id="so">تسجيل الخروج</button>
@@ -289,20 +309,44 @@ $("#av").onchange=async function(){
   box.disabled=false;
 };
 function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
-var REQS={};
+var REQS={},REQL=[],RFILT="all",RQ="";
+function ld(k,d){try{var v=localStorage["eg_"+k];return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage["eg_"+k]=JSON.stringify(v)}catch(e){}}
+function rqFiltered(){var q=(RQ||"").trim().toLowerCase();return (REQL||[]).filter(function(x){
+  if(RFILT==="open"&&x.status!=="open")return false;
+  if(RFILT==="mine"&&!(x.status==="claimed"&&x.claimerUid===ME.uid))return false;
+  if(!q)return true;
+  return ((x.name||"")+" "+(x.kind||"")+" "+(x.text||"")).toLowerCase().indexOf(q)>=0})}
+function paintCnt(){var el=$("#rq_n");if(!el)return;el.textContent="ظاهر "+rqFiltered().length+" من "+(REQL||[]).length+" طلب مفتوح"}
+function newAlert(a){var seen=ld("rq_seen",null),ids=a.map(function(x){return x.id});
+  if(seen&&seen.length){var n=ids.filter(function(i){return seen.indexOf(i)<0}).length;
+    if(n>0){try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}toast(n===1?"وصل طلب مساعدة جديد":"وصلت "+n+" طلبات مساعدة جديدة")}}
+  sv("rq_seen",ids.slice(0,60))}
+function rqCard(x){
+      var d=(LOC&&typeof x.lat==="number")?km(LOC.lat,LOC.lng,x.lat,x.lng):null,mine=x.status==="claimed"&&x.claimerUid===ME.uid;
+      return '<div class="card" data-id="'+esc(x.id)+'"><div class="row"><b>'+esc(x.name||"مستخدم")+'</b><span class="pill'+(x.status==="claimed"?" ok":"")+'">'+(x.status==="claimed"?(mine?"استلمتَه أنت":"تم استلامه"):"مفتوح")+'</span></div><div class="t2">'+esc(x.kind||"")+(d!=null?" · "+(d<1?Math.round(d*1000)+" م":d.toFixed(1)+" كم"):"")+" · "+(x.t?new Date(x.t).toLocaleString("ar-EG"):"")+'</div><p style="margin:8px 0">'+esc(x.text)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="re">الردود والرد كطبيب</button>'+(x.status==="open"?'<button class="btn" data-a="cl">أستلم الطلب</button>':"")+(mine?'<button class="btn" data-a="pv">الموقع والهاتف</button>':"")+'</div><div class="thread"></div></div>'}
 async function loadReq(){
   var L=$("#rql");L.innerHTML='<p class="t2">جارٍ التحميل…</p>';
   try{
     var q=await db.collection("engdny_help").where("status","in",["open","claimed"]).limit(60).get();
     var a=q.docs.map(function(d){var x=d.data();x.id=d.id;return x}).sort(function(p,r){return (r.t||0)-(p.t||0)});
-    REQS={};a.forEach(function(x){REQS[x.id]=x});
-    if(!a.length){L.innerHTML='<div class="card"><b>لا توجد طلبات مفتوحة الآن</b><p class="t2">حدّث الصفحة بعد قليل.</p></div>';return}
-    L.innerHTML=a.map(function(x){
-      var d=(LOC&&typeof x.lat==="number")?km(LOC.lat,LOC.lng,x.lat,x.lng):null,mine=x.status==="claimed"&&x.claimerUid===ME.uid;
-      return '<div class="card" data-id="'+esc(x.id)+'"><div class="row"><b>'+esc(x.name||"مستخدم")+'</b><span class="pill'+(x.status==="claimed"?" ok":"")+'">'+(x.status==="claimed"?(mine?"استلمتَه أنت":"تم استلامه"):"مفتوح")+'</span></div><div class="t2">'+esc(x.kind||"")+(d!=null?" · "+(d<1?Math.round(d*1000)+" م":d.toFixed(1)+" كم"):"")+" · "+(x.t?new Date(x.t).toLocaleString("ar-EG"):"")+'</div><p style="margin:8px 0">'+esc(x.text)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="re">الردود والرد كطبيب</button>'+(x.status==="open"?'<button class="btn" data-a="cl">أستلم الطلب</button>':"")+(mine?'<button class="btn" data-a="pv">الموقع والهاتف</button>':"")+'</div><div class="thread"></div></div>'}).join("");
+    REQS={};a.forEach(function(x){REQS[x.id]=x});REQL=a;newAlert(a);renderReq();
   }catch(e){L.innerHTML='<p class="t2">تعذّر التحميل: '+esc(e.code||e.message)+'</p>'}
 }
+function renderReq(){
+  var L=$("#rql"),f=rqFiltered();
+  if(!(REQL||[]).length){L.innerHTML='<div class="card"><b>لا توجد طلبات مفتوحة الآن</b><p class="t2">حدّث الصفحة بعد قليل.</p></div>';paintCnt();return}
+  if(!f.length){L.innerHTML='<div class="card"><b>لا نتائج مطابقة</b><p class="t2">جرّب كلمة بحث أخرى أو اختر «الكل».</p></div>';paintCnt();return}
+  L.innerHTML=f.map(rqCard).join("");paintCnt();
+}
 $("#rq_re").onclick=loadReq;
+(function(){
+  var i=$("#rq_q");if(i)i.oninput=function(){RQ=this.value;renderReq()};
+  document.querySelectorAll("[data-rf]").forEach(function(b){b.onclick=function(){
+    RFILT=b.dataset.rf;
+    document.querySelectorAll("[data-rf]").forEach(function(y){y.style.outline=(y===b?"2px solid var(--red)":"none")});
+    renderReq()}});
+})();
 document.addEventListener("click",async function(e){
   var b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;
   var card=b.closest(".card"),id=card.dataset.id,th=card.querySelector(".thread"),a=b.dataset.a;
@@ -310,15 +354,35 @@ document.addEventListener("click",async function(e){
     if(a==="cl"){await db.doc("engdny_help/"+id).update({status:"claimed",claimerUid:ME.uid,claimerName:"د. "+DOC.name,claimedAt:Date.now()});toast("تم استلام الطلب");loadReq()}
     else if(a==="pv"){var s=await db.collection("engdny_help/"+id+"/priv").get();var h="";s.forEach(function(d){var x=d.data();h+='<div class="card" style="margin:8px 0 0">'+(x.phone?'<a class="btn" href="tel:'+esc(x.phone)+'">اتصال '+esc(x.phone)+'</a> ':"")+'<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lng+'">الموقع على الخريطة</a></div>'});th.innerHTML=h||'<p class="t2">لا توجد بيانات.</p>'}
     else if(a==="re"){await thread(id,th)}
+    else if(a==="qt"){var s2=th.querySelector("#qtk_s"),i2=th.querySelector("input");if(s2&&i2)i2.value=s2.value}
+    else if(a==="qs"){var i3=th.querySelector("input"),v3=i3&&i3.value.trim();if(!v3){toast("اكتب الرد الأول وبعدين احفظه");return}var a3=ld("qtk",[]);if(a3.indexOf(v3)<0)a3.unshift(v3);sv("qtk",a3.slice(0,10));toast("تم حفظ الرد كقالب")}
     else if(a==="sd"){var inp=th.querySelector("input"),txt=inp.value.trim();if(!txt)return;await db.collection("engdny_help/"+id+"/comments").add({uid:ME.uid,name:"د. "+DOC.name,text:txt.slice(0,300),t:Date.now(),doctor:true});inp.value="";await thread(id,th)}
   }catch(er){toast("تعذّر التنفيذ: "+(er.code||er.message))}
 });
 async function thread(id,th){
   var q=await db.collection("engdny_help/"+id+"/comments").orderBy("t").limit(60).get(),h='<div class="msgs">';
   q.forEach(function(d){var x=d.data();h+='<div class="m'+(x.doctor?" d":"")+'"><b>'+esc(x.name)+(x.doctor?" (طبيب)":"")+':</b> '+esc(x.text)+'</div>'});
-  h+='</div><div style="display:flex;gap:8px"><input maxlength="300" placeholder="اكتب ردك الطبي المختصر" /><button class="btn" data-a="sd">إرسال</button></div><p class="t2" style="font-size:12px">لا تعطِ تشخيصًا نهائيًا عن بُعد. في الخطر وجّه للإسعاف 123.</p>';
+  h+='</div><div style="display:flex;gap:8px"><input maxlength="300" placeholder="اكتب ردك الطبي المختصر" /><button class="btn" data-a="sd">إرسال</button></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="qtk_s" style="flex:1;min-width:150px">'+QTK().map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select><button class="btn sec" data-a="qt">إدراج</button><button class="btn sec" data-a="qs">حفظ كقالب</button></div><p class="t2" style="font-size:12px">لا تعطِ تشخيصًا نهائيًا عن بُعد. في الخطر وجّه للإسعاف 123.</p>';
   th.innerHTML=h;
 }
+/* ---- المظهر: ليلي / نهاري / تلقائي ---- */
+function QTK(){var d=["حالتك مستقرة الآن، كمّل العلاج وراجعني لو الأعراض زادت","اتصل بالإسعاف 123 فورًا ولا تتحرك لو فيه ألم في الصدر أو ضيق نفس","خد الدواء بانتظام ومتوقفش الجرعة من غير استشارة","محتاج صور أوضح للحالة أو نتيجة التحاليل","هتابع معاك بعد ساعة، اكتب لي أي تغيير في الأعراض"];var u=ld("qtk",[]);return u.concat(d).slice(0,12)}
+function thmApply(m){
+  var d=document.documentElement;
+  if(m==="dark"||m==="light")d.setAttribute("data-theme",m);else d.removeAttribute("data-theme");
+  var meta=document.querySelector('meta[name=theme-color]');
+  var dark=m==="dark"||(m!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+  if(meta)meta.setAttribute("content",dark?"#05070d":"#e8f0fa");
+  document.querySelectorAll("[data-thm]").forEach(function(b){
+    var on=b.dataset.thm===m;b.style.outline=on?"2px solid var(--red)":"none";b.setAttribute("aria-pressed",on?"true":"false")});
+  try{localStorage.eg_theme=m}catch(e){}
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-thm]");if(!b)return;
+  thmApply(b.dataset.thm);toast(b.dataset.thm==="auto"?"المظهر بيتبع إعداد الجهاز":(b.dataset.thm==="light"?"الوضع النهاري":"الوضع الليلي"));
+});
+thmApply(localStorage.eg_theme||"auto");
+try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){if((localStorage.eg_theme||"auto")==="auto")thmApply("auto")})}catch(e){}
 </script>
 </body>
 </html>

@@ -3601,14 +3601,20 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           "الإشعارات",
           "لتنبيهك عند انتهاء مؤقت الرحلة",
           () =>
-            window.Notification
-              ? Notification.requestPermission().then((r) => {
-                  if (r !== "granted") throw 0;
-                  fbLoad()
-                    .then(() => fbInitPush())
-                    .catch(() => {});
-                })
-              : Promise.reject(),
+            window.__native
+              ? fbLoad()
+                  .then(() => fbInitPush())
+                  .then((ok) => {
+                    if (!ok) throw 0;
+                  })
+              : window.Notification
+                ? Notification.requestPermission().then((r) => {
+                    if (r !== "granted") throw 0;
+                    fbLoad()
+                      .then(() => fbInitPush())
+                      .catch(() => {});
+                  })
+                : Promise.reject(),
         ],
         [
           "الميكروفون",
