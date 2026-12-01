@@ -1988,6 +1988,22 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
         const e = document.getElementById("nst");
         if (!e) return;
         const env = envKind();
+        if (window.__native) {
+          const p = pushSt.perm || "";
+          let t =
+            p === "granted"
+              ? "مفعّلة — جرّبها بالزر المجاور"
+              : p === "denied"
+                ? "محظورة — فعّلها من إعدادات النظام › التطبيقات › انجدني › الإشعارات"
+                : "غير مفعّلة بعد — اضغط «تجربة» لطلب الإذن";
+          if (p === "granted") {
+            if (pushSt.token) t += " · متصلة بإشعارات الخلفية";
+            else if (pushSt.err) t += " · الخلفية: " + pushSt.err;
+            else if (pushSt.sw) t += " · جارٍ تفعيل الخلفية…";
+          }
+          e.textContent = t;
+          return;
+        }
         if (env === "webview") {
           e.textContent =
             "الإشعارات غير ممكنة داخل هذا الغلاف (WebView بلا خدمات خلفية). افتح engdny-app.web.app في كروم وثبّته، أو ابنِ الـAPK من PWABuilder.";
@@ -2196,7 +2212,9 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
           try {
             const PN = window.__nat.P("PushNotifications");
             let pm = await PN.checkPermissions();
+            pushSt.perm = pm.receive;
             if (pm.receive !== "granted") { if (window.__explain && !window.__explain("notif", "سنرسل لك إشعارات التنبيهات والإعلانات المهمة من انجدني ورسائل المساعدة. يمكنك إيقافها في أي وقت من الإعدادات. المتابعة؟")) { pushSt.err = "لم تسمح بالإشعارات"; paintNst(); return false; } pm = await PN.requestPermissions(); }
+            pushSt.perm = pm.receive;
             if (pm.receive !== "granted") { pushSt.err = "الإذن غير ممنوح"; paintNst(); return false; }
             try { await PN.createChannel({ id: "engdny_alerts", name: "تنبيهات انجدني", importance: 5, sound: "default", vibration: true, visibility: 1 }); } catch (e) {}
             if (!window.__pnL) {
@@ -4204,6 +4222,41 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
       const nt = $("#ntest");
       if (nt)
         nt.onclick = async () => {
+          if (window.__native) {
+            try {
+              const ok = await fbInitPush();
+              paintNst();
+              if (!ok) {
+                toast(
+                  pushSt.perm === "denied"
+                    ? "الإشعارات محظورة — فعّلها من إعدادات النظام › التطبيقات › انجدني › الإشعارات"
+                    : "لم يتم منح إذن الإشعارات",
+                );
+                return;
+              }
+              const LN = window.__nat.P("LocalNotifications");
+              let lp = await LN.checkPermissions();
+              if (lp.display !== "granted") lp = await LN.requestPermissions();
+              if (lp.display !== "granted") {
+                toast("إذن الإشعارات غير ممنوح");
+                return;
+              }
+              await LN.schedule({
+                notifications: [
+                  {
+                    id: Math.floor(Date.now() % 100000),
+                    title: "انجدني",
+                    body: "هذا إشعار تجريبي — الإشعارات تعمل بنجاح",
+                    schedule: { at: new Date(Date.now() + 800) },
+                  },
+                ],
+              });
+              toast("أُرسل إشعار تجريبي");
+            } catch (e) {
+              toast("تعذّر إرسال الإشعار التجريبي");
+            }
+            return;
+          }
           if (envKind() === "webview")
             return toast(
               "هذا الغلاف لا يدعم الإشعارات — افتح الرابط في كروم أو ثبّت نسخة PWABuilder",
@@ -4241,6 +4294,16 @@ window.__tour=function(f){cb=f;i=0;t.classList.add("on");show(0)}})();
       const _q = new URLSearchParams(location.search);
       const _goSec = window.__GO || _q.get("go");
       if (_goSec && document.getElementById("v-" + _goSec)) go(_goSec);
+      if (window.__native) {
+        (async () => {
+          try {
+            const PN = window.__nat.P("PushNotifications");
+            const pm = await PN.checkPermissions();
+            pushSt.perm = pm.receive;
+            paintNst();
+          } catch (e) {}
+        })();
+      }
       /* تسجيل عامل الخدمة مبكرًا: للتخزين دون اتصال ولإشعارات الخلفية،
          وتفعيل الإشعارات تلقائيًا إن كانت مسموحة من قبل */
       if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
