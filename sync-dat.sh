@@ -7,7 +7,7 @@ set -euo pipefail
 REPO="engdny-app/engdny-app"
 TOK="${GH_TOKEN:-$(cat /tmp/gh/token)}"
 auth=(-H "Authorization: token $TOK")
-latest() { curl -s "${auth[@]}" "https://api.github.com/repos/$REPO/releases?per_page=30" | jq -r "$1" | head -1; }
+latest() { curl -s "${auth[@]}" "https://api.github.com/repos/$REPO/releases?per_page=50" | jq -r "sort_by(.published_at) | reverse | $1" | head -1; }
 APP_TAG=$(latest '.[] | select(.tag_name|startswith("v9")) | .tag_name')
 DOC_TAG=$(latest '.[] | select(.tag_name|startswith("doctor")) | .tag_name')
 echo "app=$APP_TAG doctor=$DOC_TAG"
